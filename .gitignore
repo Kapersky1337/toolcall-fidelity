@@ -3,3 +3,4 @@ __pycache__/
 .venv*/
 _web/ChatLint/
 .DS_Store
+upload/

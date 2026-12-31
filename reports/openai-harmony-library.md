@@ -1,4 +1,4 @@
-Issue on github.com/openai/harmony.
+Filed 31 Dec 2026: https://github.com/openai/harmony/issues/173
 
 ---
 
@@ -90,7 +90,7 @@ mode?: "fast" | "deep", // default: fast
 **What I did not do**
 
 - I did not run the model. This shows what the model is given, not how its answers change.
-- The model has presumably never seen `anyOf` written this way in training, although it has seen `oneOf` written this way. Whether that helps is yours to judge.
+- The model has presumably never seen `anyOf` written this way in training, although it has presumably seen `oneOf` written this way, since that is what this library prints. Whether that helps is yours to judge.
 
 I am glad to turn this into a pull request against `encoding.rs` with tests if you want it.
 Related: #166 already covers the missing brackets in `"a" | "b"[]`.

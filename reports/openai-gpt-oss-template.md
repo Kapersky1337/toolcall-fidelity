@@ -1,4 +1,5 @@
-Pull request on huggingface.co/openai/gpt-oss-120b. The published template of openai/gpt-oss-20b is the same file, byte for byte.
+Filed 31 Dec 2026: https://huggingface.co/openai/gpt-oss-120b/discussions/240
+The published template of openai/gpt-oss-20b is the same file, byte for byte. No pull request was opened there.
 
 ---
 
@@ -69,7 +70,7 @@ whether it is required, a reference) and rendered again. If the prompt does not 
 
 **The change**
 
-Two macros are replaced, `render_typescript_type` and `render_tool_namespace`.
+The two macros that write tool definitions, `render_typescript_type` and `render_tool_namespace`, are replaced, with three small helper macros beside them.
 They are now a line-for-line port of `json_schema_to_typescript` and `template_tools_section` from `src/encoding.rs`.
 Nothing else in the file is touched.
 
@@ -80,11 +81,11 @@ Nothing else in the file is touched.
 - Tested with Python Jinja as used by `transformers` 5.24.0, not with llama.cpp or transformers.js.
 - Floating point defaults in exponent form (`1e-05`) may print differently from Rust. None of the 9,971 tools has one.
 
-Earlier reports of single pieces: pull request #116 on gpt-oss-20b (types nested in arrays, August 2025, open)
-and discussion #169 on gpt-oss-120b (a null tool description, December 2025).
+Earlier reports of single pieces: https://huggingface.co/openai/gpt-oss-20b/discussions/116 (types nested in arrays, August 2025, open)
+and #169 here (a null tool description, December 2025).
 
 Note: the library itself writes `any` for `anyOf` and `$ref`, which is where the remaining 429 come from.
-That is reported separately on github.com/openai/harmony (HARMONY_ISSUE). This pull request copies the library as it is.
+That is reported separately: https://github.com/openai/harmony/issues/173. This pull request copies the library as it is.
 
 The `chat_template.jinja` of openai/gpt-oss-20b is byte-identical to this one, so the same file applies there. I can open the same pull request on that repository if you want it.
 

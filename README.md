@@ -5,6 +5,16 @@ This project measures how much of the definition survives that step, on real too
 
 State as of 31 Dec 2026. Built with Claude Code. Every number below comes from a script in this repository and can be run again.
 
+## Filed on 31 Dec 2026
+
+| Where | What |
+|---|---|
+| [openai/harmony issue 173](https://github.com/openai/harmony/issues/173) | The library writes `any` for `anyOf` and `$ref` parameters |
+| [openai/gpt-oss-120b pull request 240](https://huggingface.co/openai/gpt-oss-120b/discussions/240) | Replacement `chat_template.jinja` that matches the library on all 9,971 tools |
+| [google/gemma-4-31B-it pull request 164](https://huggingface.co/google/gemma-4-31B-it/discussions/164) | Patched `format_parameters` for `anyOf`, `$ref` and type lists |
+
+The text of each is in `reports/`. No pull request was opened on gpt-oss-20b or the other four Gemma 4 sizes; the patched files for them are in `fixes/`.
+
 ## Results
 
 ### 1. OpenAI's template does not match OpenAI's library

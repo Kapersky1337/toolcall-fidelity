@@ -1,8 +1,8 @@
-Pull request on huggingface.co/google/gemma-4-31B-it.
+Filed 31 Dec 2026: https://huggingface.co/google/gemma-4-31B-it/discussions/164
 
 ---
 
-**Title:** Tool declarations leave out the type of `anyOf` and `$ref` parameters (368 of 9,971 real tools); tested fix
+**Title:** Tool declarations leave out the type of anyOf and $ref parameters (368 of 9,971 real tools); tested fix
 
 **What happens**
 
@@ -68,7 +68,7 @@ Only `format_parameters` and its one call site are touched.
 - Points 5 and 6 put `anyOf` and non-string `enum` in a place the model may not have seen them in training. If you would rather not, they are separate blocks and easy to drop.
 - Tested with Python Jinja as used by `transformers` 5.24.0 only, not with llama.cpp or transformers.js.
 
-Earlier work: discussion #89 on this repository ("Preserve anyOf/$ref/$defs in Gemma tool declarations", by sigjhl, April 2026) proposed a fix for the same gap and was closed by its author the same day.
+Earlier work: pull request #89 on this repository ("Preserve anyOf/$ref/$defs in Gemma tool declarations", by sigjhl, April 2026) proposed a fix for the same gap and was closed by its author the same day.
 
 Everything needed to check this (scripts, the patched files, the per-tool results) is in https://github.com/Kapersky1337/toolcall-fidelity.
 
