@@ -1,0 +1,12 @@
+gpt-oss ref enum 'type lookup = (_: {\n// The query.\np: string,\n// The mode.\nmode?: any,\n}) => any;\n\n} // namespace functions<|end|><|start|>user<|me' sentinel present: False
+gpt-oss ref inlined 'type lookup = (_: {\n// The query.\np: string,\n// The mode.\nmode?: "zqsentinel7" | "other",\n}) => any;\n\n} // namespace functions<|en' sentinel present: True
+live/google_gemma-4-12B-it optional int/str prompts identical: True
+live/google_gemma-4-26B-A4B-it optional int/str prompts identical: True
+live/google_gemma-4-31B-it optional int/str prompts identical: True
+live/google_gemma-4-E2B-it optional int/str prompts identical: True
+live/google_gemma-4-E4B-it optional int/str prompts identical: True
+live/openai_gpt-oss-120b optional int/str prompts identical: True
+live/openai_gpt-oss-20b optional int/str prompts identical: True
+corpus templates byte-equal to live: [('google-gemma-4-26B-A4B-it', 'live/google_gemma-4-31B-it'), ('google-gemma-4-E4B-it', 'live/google_gemma-4-E4B-it'), ('openai-gpt-oss-120b', 'live/openai_gpt-oss-20b')]
+ref_enum hiders 40 show the enum once $ref is inlined: 35 still not: ['ByteDance-Seed-OSS', 'CohereForAI-c4ai-command-r-plus-tool_use', 'IQuestLab-IQuest-Coder-V1-40B-Loop-Thinking', 'IQuestLab-IQuest-Coder-V1-7B-Base', 'praxisresearch-hf_seed_36b_sgtr_benign_0']
+optional-type hiders 40 show type if collapsed to plain type: 40 not: []

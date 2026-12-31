@@ -1,0 +1,232 @@
+{#- Tool Definition Rendering ============================================== #}
+{#- A line-for-line port of `json_schema_to_typescript` and `template_tools_section` from
+    openai/harmony src/encoding.rs, so this template writes tool definitions exactly as
+    OpenAI's own library does, plus three things the library leaves out: `anyOf` is
+    written the way `oneOf` is, a $ref into the tool's own $defs is replaced by the
+    definition, and the type "null" is written as `null`. #}
+{%- macro compact_json(value) -%}
+    {%- if value is mapping -%}
+        {{- "{" -}}
+        {%- for k, v in value.items() -%}
+            {{- k | tojson -}}{{- ":" -}}{{- compact_json(v) -}}
+            {%- if not loop.last -%}{{- "," -}}{%- endif -%}
+        {%- endfor -%}
+        {{- "}" -}}
+    {%- elif value is sequence and value is not string -%}
+        {{- "[" -}}
+        {%- for v in value -%}
+            {{- compact_json(v) -}}
+            {%- if not loop.last -%}{{- "," -}}{%- endif -%}
+        {%- endfor -%}
+        {{- "]" -}}
+    {%- else -%}
+        {{- value | tojson -}}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_default(spec, enum_style, enum_from=none) -%}
+    {%- set e = enum_from if enum_from is mapping else spec -%}
+    {%- set has_enum = e['enum'] is defined and e['enum'] is sequence and e['enum'] is not string and e['enum'] is not mapping and e['enum'] | length > 0 -%}
+    {%- if spec['default'] is string and not has_enum -%}
+        {{- '"' + spec['default'] + '"' -}}
+    {%- elif spec['default'] is string and enum_style == "bare" -%}
+        {{- spec['default'] -}}
+    {%- else -%}
+        {{- compact_json(spec['default']) -}}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_variant(variant, indent, show_description, enum_style, root=none, seen=[]) -%}
+    {%- set type_str = render_typescript_type(variant, indent + "   ", root, seen) -%}
+    {{- type_str -}}
+    {%- if variant is mapping -%}
+        {%- if variant['nullable'] is boolean and variant['nullable'] and "null" not in type_str -%}
+            {{- " | null" -}}
+        {%- endif -%}
+        {%- set described = show_description and variant['description'] is string -%}
+        {%- if described or 'default' in variant -%}
+            {{- " // " -}}
+            {%- if described -%}
+                {{- variant['description'] -}}
+                {%- if 'default' in variant -%}{{- " " -}}{%- endif -%}
+            {%- endif -%}
+            {%- if 'default' in variant -%}
+                {{- "default: " -}}{{- render_default(variant, enum_style) -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_typescript_type(schema, indent, root=none, seen=[]) -%}
+    {%- if schema is mapping and schema['$ref'] is string and root is mapping and schema['$ref'] not in seen and seen | length < 3 -%}
+        {%- set parts = schema['$ref'].split('/') -%}
+        {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
+            {%- set seen = seen + [schema['$ref']] -%}
+            {%- set schema = root[parts[1]][parts[2]] -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- set union = none -%}
+    {%- if schema is mapping -%}
+        {%- if schema['oneOf'] is defined and schema['oneOf'] is sequence and schema['oneOf'] is not string and schema['oneOf'] is not mapping -%}
+            {%- set union = schema['oneOf'] -%}
+        {%- elif 'oneOf' not in schema and schema['anyOf'] is defined and schema['anyOf'] is sequence and schema['anyOf'] is not string and schema['anyOf'] is not mapping -%}
+            {%- set union = schema['anyOf'] -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- if schema is not mapping -%}
+        {{- "any" -}}
+    {%- elif union is not none -%}
+        {%- for variant in union -%}
+            {{- "\n" + indent + " | " -}}
+            {{- render_variant(variant, indent, true, "json", root, seen) -}}
+        {%- endfor -%}
+    {%- else -%}
+        {%- set t = namespace(names=[]) -%}
+        {%- if schema['type'] is defined and schema['type'] is sequence and schema['type'] is not string and schema['type'] is not mapping -%}
+            {%- for ty in schema['type'] -%}
+                {%- if ty is string -%}
+                    {%- set t.names = t.names + ["number" if ty == "integer" else ty] -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {%- if t.names | length > 0 -%}
+            {{- t.names | join(" | ") -}}
+        {%- elif schema['type'] is string -%}
+            {%- if schema['type'] == "object" -%}
+                {%- if schema['description'] is string -%}
+                    {{- indent + "// " + schema['description'] + "\n" -}}
+                {%- endif -%}
+                {{- "{\n" -}}
+                {%- if schema['properties'] is mapping -%}
+                    {%- set required = schema['required'] if (schema['required'] is defined and schema['required'] is sequence and schema['required'] is not string and schema['required'] is not mapping) else [] -%}
+                    {%- for key, val in schema['properties'].items() -%}
+                        {%- set optional = "" if key in required else "?" -%}
+                        {%- set seen_here = seen -%}
+                        {%- set outer = val -%}
+                        {%- set beside_ref = val['description'] if (val is mapping and val['$ref'] is string and val['description'] is string) else none -%}
+                        {%- if val is mapping and val['$ref'] is string and root is mapping and val['$ref'] not in seen and seen | length < 3 -%}
+                            {%- set parts = val['$ref'].split('/') -%}
+                            {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
+                                {%- set seen_here = seen + [val['$ref']] -%}
+                                {%- set val = root[parts[1]][parts[2]] -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if beside_ref is not none and val['$ref'] is not string and val['description'] != beside_ref -%}
+                            {{- indent + "// " + beside_ref + "\n" -}}
+                        {%- endif -%}
+                        {%- set dspec = val if (val is mapping and 'default' in val) else outer -%}
+                        {%- set punion = none -%}
+                        {%- if val is mapping -%}
+                            {%- if val['oneOf'] is defined and val['oneOf'] is sequence and val['oneOf'] is not string and val['oneOf'] is not mapping -%}
+                                {%- set punion = val['oneOf'] -%}
+                            {%- elif 'oneOf' not in val and val['anyOf'] is defined and val['anyOf'] is sequence and val['anyOf'] is not string and val['anyOf'] is not mapping -%}
+                                {%- set punion = val['anyOf'] -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if val is mapping -%}
+                            {%- if val['title'] is string -%}
+                                {{- indent + "// " + val['title'] + "\n" + indent + "//\n" -}}
+                            {%- endif -%}
+                            {%- if punion is none and 'oneOf' not in val and val['description'] is string -%}
+                                {{- indent + "// " + val['description'] + "\n" -}}
+                            {%- endif -%}
+                            {%- if val['examples'] is defined and val['examples'] is sequence and val['examples'] is not string and val['examples'] is not mapping and val['examples'] | length > 0 -%}
+                                {{- indent + "// Examples:\n" -}}
+                                {%- for ex in val['examples'] -%}
+                                    {%- if ex is string -%}
+                                        {{- indent + '// - "' + ex + '"\n' -}}
+                                    {%- endif -%}
+                                {%- endfor -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if punion is not none -%}
+                            {%- set pdesc = val['description'] if val['description'] is string else none -%}
+                            {%- set first = punion[0] if punion | length > 0 else none -%}
+                            {%- set above = pdesc is not none and not (first is mapping and first['description'] is string and first['description'] == pdesc) -%}
+                            {%- if above -%}
+                                {{- indent + "// " + pdesc + "\n" -}}
+                            {%- endif -%}
+                            {%- if dspec is mapping and 'default' in dspec -%}
+                                {{- indent + "// default: " -}}{{- render_default(dspec, "bare", val) -}}{{- "\n" -}}
+                            {%- endif -%}
+                            {{- indent + key + optional + ":\n" -}}
+                            {%- for variant in punion -%}
+                                {{- indent + " | " -}}
+                                {%- set show = not (loop.first and above) and variant is mapping and variant['description'] is string and variant['description'] != pdesc -%}
+                                {{- render_variant(variant, indent, show, "bare", root, seen_here) -}}
+                                {{- "\n" -}}
+                            {%- endfor -%}
+                            {{- indent + ",\n" -}}
+                        {%- else -%}
+                            {{- indent + key + optional + ": " -}}
+                            {%- set type_str = render_typescript_type(val, indent + "    ", root, seen_here) -%}
+                            {{- type_str -}}
+                            {%- if val is mapping and val['nullable'] is boolean and val['nullable'] and "null" not in type_str -%}
+                                {{- " | null" -}}
+                            {%- endif -%}
+                            {{- "," -}}
+                            {%- if val is mapping and punion is none and 'oneOf' not in val and dspec is mapping and 'default' in dspec -%}
+                                {{- " // default: " -}}{{- render_default(dspec, "bare", val) -}}
+                            {%- endif -%}
+                            {{- "\n" -}}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {{- indent + "}" -}}
+            {%- elif schema['type'] == "string" -%}
+                {%- set e = namespace(values=[]) -%}
+                {%- if schema['enum'] is defined and schema['enum'] is sequence and schema['enum'] is not string and schema['enum'] is not mapping -%}
+                    {%- for v in schema['enum'] -%}
+                        {%- if v is string -%}
+                            {%- set e.values = e.values + ['"' + v + '"'] -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {%- if e.values | length > 0 -%}
+                    {{- e.values | join(" | ") -}}
+                {%- else -%}
+                    {{- "string" -}}
+                {%- endif -%}
+            {%- elif schema['type'] == "number" or schema['type'] == "integer" -%}
+                {{- "number" -}}
+            {%- elif schema['type'] == "boolean" -%}
+                {{- "boolean" -}}
+            {%- elif schema['type'] == "null" -%}
+                {{- "null" -}}
+            {%- elif schema['type'] == "array" -%}
+                {%- if 'items' in schema -%}
+                    {{- render_typescript_type(schema['items'], indent, root, seen) -}}{{- "[]" -}}
+                {%- else -%}
+                    {{- "Array<any>" -}}
+                {%- endif -%}
+            {%- else -%}
+                {{- "any" -}}
+            {%- endif -%}
+        {%- else -%}
+            {{- "any" -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_tool_namespace(namespace_name, tools) -%}
+    {{- "## " + namespace_name + "\n\n" }}
+    {{- "namespace " + namespace_name + " {\n\n" }}
+    {%- for tool in tools %}
+        {%- set tool = tool.function %}
+        {%- if tool.description is string -%}
+            {%- for line in (tool.description | replace("\r\n", "\n")).split("\n") -%}
+                {%- if not (loop.last and line == "") -%}
+                    {{- "// " + line + "\n" -}}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {%- if tool.parameters is defined and tool.parameters is not none -%}
+            {{- "type " + tool.name + " = (_: " -}}
+            {{- render_typescript_type(tool.parameters, "", tool.parameters, []) -}}
+            {{- ") => any;\n\n" -}}
+        {%- else -%}
+            {{- "type " + tool.name + " = () => any;\n\n" -}}
+        {%- endif -%}
+    {%- endfor %}
+    {{- "} // namespace " + namespace_name }}
+{%- endmacro -%}

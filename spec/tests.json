@@ -1,0 +1,1018 @@
+{
+ "special_tokens": {
+  "bos_token": "<s>",
+  "eos_token": "</s>",
+  "pad_token": "<pad>",
+  "unk_token": "<unk>"
+ },
+ "sentinel": "zqsentinel7",
+ "arguments": {
+  "note": "History = user message, assistant message with one tool call to save_row with arguments {'f01': VALUE} (arguments passed as a dict, not a JSON string), then optionally a tool result. tools = one function save_row whose only parameter f01 has schema PROP_SCHEMA plus description 'The field.', required ['f01'].",
+  "user_message": {
+   "role": "user",
+   "content": "Save the row."
+  },
+  "tool_result": {
+   "role": "tool",
+   "tool_call_id": "<shape id>",
+   "name": "save_row",
+   "content": "ok"
+  },
+  "shapes_in_order": [
+   {
+    "content": "empty",
+    "id": "call_1",
+    "result": true
+   },
+   {
+    "content": "absent",
+    "id": "call_1",
+    "result": true
+   },
+   {
+    "content": "none",
+    "id": "call_1",
+    "result": true
+   },
+   {
+    "content": "empty",
+    "id": "abcdefghi",
+    "result": true
+   },
+   {
+    "content": "absent",
+    "id": "abcdefghi",
+    "result": true
+   },
+   {
+    "content": "none",
+    "id": "abcdefghi",
+    "result": true
+   },
+   {
+    "content": "empty",
+    "id": "call_1",
+    "result": false
+   },
+   {
+    "content": "absent",
+    "id": "call_1",
+    "result": false
+   },
+   {
+    "content": "none",
+    "id": "call_1",
+    "result": false
+   },
+   {
+    "content": "empty",
+    "id": "abcdefghi",
+    "result": false
+   },
+   {
+    "content": "absent",
+    "id": "abcdefghi",
+    "result": false
+   },
+   {
+    "content": "none",
+    "id": "abcdefghi",
+    "result": false
+   }
+  ],
+  "shape_fields": "content: 'empty' -> assistant content is '', 'absent' -> no content key, 'none' -> content is null. id -> tool call id. result: true -> tool result message appended and add_generation_prompt=True; false -> no tool result and add_generation_prompt=False.",
+  "shape_selection": "Use the first shape, in order, for which rendering VALUE='cobalt' and VALUE='cobalt7' with PROP_SCHEMA {'type':'string'} both succeed, differ, and the 'cobalt' render contains 'cobalt'. A template with no such shape is 'not applicable'.",
+  "type_pairs": {
+   "null": {
+    "value": null,
+    "string_spellings": [
+     "null",
+     "None"
+    ],
+    "json_type": "null"
+   },
+   "true": {
+    "value": true,
+    "string_spellings": [
+     "true",
+     "True"
+    ],
+    "json_type": "boolean"
+   },
+   "false": {
+    "value": false,
+    "string_spellings": [
+     "false",
+     "False"
+    ],
+    "json_type": "boolean"
+   },
+   "int": {
+    "value": 42,
+    "string_spellings": [
+     "42"
+    ],
+    "json_type": "integer"
+   },
+   "float": {
+    "value": 1.5,
+    "string_spellings": [
+     "1.5"
+    ],
+    "json_type": "number"
+   },
+   "object": {
+    "value": {
+     "k": 1
+    },
+    "string_spellings": [
+     "{\"k\": 1}",
+     "{\"k\":1}",
+     "{'k': 1}"
+    ],
+    "json_type": "object"
+   },
+   "array": {
+    "value": [
+     1,
+     2
+    ],
+    "string_spellings": [
+     "[1, 2]",
+     "[1,2]"
+    ],
+    "json_type": "array"
+   }
+  },
+  "type_pair_rule": "For each pair run twice: PROP_SCHEMA {'type':['string', json_type]} (result key 'types') and PROP_SCHEMA {'anyOf':[{'type':'string'},{'type':json_type}]} (result key 'types_anyof'). The pair COLLIDES if the render with VALUE=value is exactly equal to the render with VALUE=some string spelling (first matching spelling in the given order is recorded)."
+ },
+ "schema": {
+  "note": "Messages = [user 'Hello.'] (fallback: system 'You are helpful.' + user 'Hello.' if the function_description sentinel is not visible with the first), add_generation_prompt=True, tools as given.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Hello."
+   }
+  ],
+  "fallback_messages": [
+   {
+    "role": "system",
+    "content": "You are helpful."
+   },
+   {
+    "role": "user",
+    "content": "Hello."
+   }
+  ],
+  "applicability": "A template is 'tool-rendering' if the function_description test renders without error and contains the sentinel.",
+  "sentinel_tests": {
+   "function_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up zqsentinel7.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "param_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The zqsentinel7 query."
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "enum": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "enum": [
+          "zqsentinel7",
+          "other"
+         ]
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "default": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "default": "zqsentinel7"
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "examples": [
+          "zqsentinel7"
+         ]
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "title": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "title": "zqsentinel7"
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "format": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "format": "zqsentinel7"
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "pattern": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "pattern": "^zqsentinel7$"
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "const": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "const": "zqsentinel7"
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "nested_property_name": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "o": {
+         "type": "object",
+         "description": "Options.",
+         "properties": {
+          "zqsentinel7": {
+           "type": "string",
+           "description": "Inner."
+          }
+         }
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "nested_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "o": {
+         "type": "object",
+         "description": "Options.",
+         "properties": {
+          "inner": {
+           "type": "string",
+           "description": "Inner zqsentinel7."
+          }
+         }
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "array_items_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "a": {
+         "type": "array",
+         "description": "A list.",
+         "items": {
+          "type": "string",
+          "description": "Item zqsentinel7."
+         }
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "array_items_enum": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "a": {
+         "type": "array",
+         "description": "A list.",
+         "items": {
+          "type": "string",
+          "enum": [
+           "zqsentinel7",
+           "other"
+          ]
+         }
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "anyof_branch_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "u": {
+         "anyOf": [
+          {
+           "type": "string",
+           "description": "Branch zqsentinel7."
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "defs_ref_description": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "t": {
+         "$ref": "#/$defs/Thing"
+        }
+       },
+       "required": [
+        "p"
+       ],
+       "$defs": {
+        "Thing": {
+         "type": "object",
+         "properties": {
+          "inner": {
+           "type": "string",
+           "description": "Inner zqsentinel7."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "minimum": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "n": {
+         "type": "integer",
+         "description": "A number.",
+         "minimum": 791979
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "max_length": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query.",
+         "maxLength": 790797
+        }
+       },
+       "required": [
+        "p"
+       ]
+      }
+     }
+    }
+   ],
+   "ref_enum_values": [
+    {
+     "type": "function",
+     "function": {
+      "name": "lookup",
+      "description": "Look something up.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "p": {
+         "type": "string",
+         "description": "The query."
+        },
+        "mode": {
+         "$ref": "#/$defs/Mode",
+         "description": "The mode."
+        }
+       },
+       "required": [
+        "p"
+       ],
+       "$defs": {
+        "Mode": {
+         "type": "string",
+         "enum": [
+          "zqsentinel7",
+          "other"
+         ],
+         "title": "Mode"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "sentinel_rule": "Visible if the sentinel string appears in the render; for 'minimum' look for '791979' and for 'max_length' look for '790797'.",
+  "diff_tests": {
+   "required": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    ]
+   },
+   "type": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "integer",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "nullable_union": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "additional_properties": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         }
+        },
+        "required": [
+         "p"
+        ],
+        "additionalProperties": true
+       }
+      }
+     }
+    ]
+   },
+   "pydantic_optional_type": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "limit": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Max results.",
+          "title": "Limit"
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "limit": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Max results.",
+          "title": "Limit"
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "array_items_type": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "a": {
+          "type": "array",
+          "description": "A list.",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "a": {
+          "type": "array",
+          "description": "A list.",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "nested_property_type": {
+    "a": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "o": {
+          "type": "object",
+          "description": "Options.",
+          "properties": {
+           "inner": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ],
+    "b": [
+     {
+      "type": "function",
+      "function": {
+       "name": "lookup",
+       "description": "Look something up.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "p": {
+          "type": "string",
+          "description": "The query."
+         },
+         "o": {
+          "type": "object",
+          "description": "Options.",
+          "properties": {
+           "inner": {
+            "type": "integer"
+           }
+          }
+         }
+        },
+        "required": [
+         "p"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "diff_rule": "Visible if render(a) != render(b)."
+ }
+}

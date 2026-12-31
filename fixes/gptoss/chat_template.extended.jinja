@@ -1,0 +1,423 @@
+{#-
+  In addition to the normal inputs of `messages` and `tools`, this template also accepts the
+  following kwargs:
+  - "builtin_tools": A list, can contain "browser" and/or "python".
+  - "model_identity": A string that optionally describes the model identity.
+  - "reasoning_effort": A string that describes the reasoning effort, defaults to "medium".
+ #}
+
+{#- Tool Definition Rendering ============================================== #}
+{#- A line-for-line port of `json_schema_to_typescript` and `template_tools_section` from
+    openai/harmony src/encoding.rs, so this template writes tool definitions exactly as
+    OpenAI's own library does, plus three things the library leaves out: `anyOf` is
+    written the way `oneOf` is, a $ref into the tool's own $defs is replaced by the
+    definition, and the type "null" is written as `null`. #}
+{%- macro compact_json(value) -%}
+    {%- if value is mapping -%}
+        {{- "{" -}}
+        {%- for k, v in value.items() -%}
+            {{- k | tojson -}}{{- ":" -}}{{- compact_json(v) -}}
+            {%- if not loop.last -%}{{- "," -}}{%- endif -%}
+        {%- endfor -%}
+        {{- "}" -}}
+    {%- elif value is sequence and value is not string -%}
+        {{- "[" -}}
+        {%- for v in value -%}
+            {{- compact_json(v) -}}
+            {%- if not loop.last -%}{{- "," -}}{%- endif -%}
+        {%- endfor -%}
+        {{- "]" -}}
+    {%- else -%}
+        {{- value | tojson -}}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_default(spec, enum_style, enum_from=none) -%}
+    {%- set e = enum_from if enum_from is mapping else spec -%}
+    {%- set has_enum = e['enum'] is defined and e['enum'] is sequence and e['enum'] is not string and e['enum'] is not mapping and e['enum'] | length > 0 -%}
+    {%- if spec['default'] is string and not has_enum -%}
+        {{- '"' + spec['default'] + '"' -}}
+    {%- elif spec['default'] is string and enum_style == "bare" -%}
+        {{- spec['default'] -}}
+    {%- else -%}
+        {{- compact_json(spec['default']) -}}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_variant(variant, indent, show_description, enum_style, root=none, seen=[]) -%}
+    {%- set type_str = render_typescript_type(variant, indent + "   ", root, seen) -%}
+    {{- type_str -}}
+    {%- if variant is mapping -%}
+        {%- if variant['nullable'] is boolean and variant['nullable'] and "null" not in type_str -%}
+            {{- " | null" -}}
+        {%- endif -%}
+        {%- set described = show_description and variant['description'] is string -%}
+        {%- if described or 'default' in variant -%}
+            {{- " // " -}}
+            {%- if described -%}
+                {{- variant['description'] -}}
+                {%- if 'default' in variant -%}{{- " " -}}{%- endif -%}
+            {%- endif -%}
+            {%- if 'default' in variant -%}
+                {{- "default: " -}}{{- render_default(variant, enum_style) -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_typescript_type(schema, indent, root=none, seen=[]) -%}
+    {%- if schema is mapping and schema['$ref'] is string and root is mapping and schema['$ref'] not in seen and seen | length < 3 -%}
+        {%- set parts = schema['$ref'].split('/') -%}
+        {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
+            {%- set seen = seen + [schema['$ref']] -%}
+            {%- set schema = root[parts[1]][parts[2]] -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- set union = none -%}
+    {%- if schema is mapping -%}
+        {%- if schema['oneOf'] is defined and schema['oneOf'] is sequence and schema['oneOf'] is not string and schema['oneOf'] is not mapping -%}
+            {%- set union = schema['oneOf'] -%}
+        {%- elif 'oneOf' not in schema and schema['anyOf'] is defined and schema['anyOf'] is sequence and schema['anyOf'] is not string and schema['anyOf'] is not mapping -%}
+            {%- set union = schema['anyOf'] -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- if schema is not mapping -%}
+        {{- "any" -}}
+    {%- elif union is not none -%}
+        {%- for variant in union -%}
+            {{- "\n" + indent + " | " -}}
+            {{- render_variant(variant, indent, true, "json", root, seen) -}}
+        {%- endfor -%}
+    {%- else -%}
+        {%- set t = namespace(names=[]) -%}
+        {%- if schema['type'] is defined and schema['type'] is sequence and schema['type'] is not string and schema['type'] is not mapping -%}
+            {%- for ty in schema['type'] -%}
+                {%- if ty is string -%}
+                    {%- set t.names = t.names + ["number" if ty == "integer" else ty] -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {%- if t.names | length > 0 -%}
+            {{- t.names | join(" | ") -}}
+        {%- elif schema['type'] is string -%}
+            {%- if schema['type'] == "object" -%}
+                {%- if schema['description'] is string -%}
+                    {{- indent + "// " + schema['description'] + "\n" -}}
+                {%- endif -%}
+                {{- "{\n" -}}
+                {%- if schema['properties'] is mapping -%}
+                    {%- set required = schema['required'] if (schema['required'] is defined and schema['required'] is sequence and schema['required'] is not string and schema['required'] is not mapping) else [] -%}
+                    {%- for key, val in schema['properties'].items() -%}
+                        {%- set optional = "" if key in required else "?" -%}
+                        {%- set seen_here = seen -%}
+                        {%- set outer = val -%}
+                        {%- set beside_ref = val['description'] if (val is mapping and val['$ref'] is string and val['description'] is string) else none -%}
+                        {%- if val is mapping and val['$ref'] is string and root is mapping and val['$ref'] not in seen and seen | length < 3 -%}
+                            {%- set parts = val['$ref'].split('/') -%}
+                            {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
+                                {%- set seen_here = seen + [val['$ref']] -%}
+                                {%- set val = root[parts[1]][parts[2]] -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if beside_ref is not none and val['$ref'] is not string and val['description'] != beside_ref -%}
+                            {{- indent + "// " + beside_ref + "\n" -}}
+                        {%- endif -%}
+                        {%- set dspec = val if (val is mapping and 'default' in val) else outer -%}
+                        {%- set punion = none -%}
+                        {%- if val is mapping -%}
+                            {%- if val['oneOf'] is defined and val['oneOf'] is sequence and val['oneOf'] is not string and val['oneOf'] is not mapping -%}
+                                {%- set punion = val['oneOf'] -%}
+                            {%- elif 'oneOf' not in val and val['anyOf'] is defined and val['anyOf'] is sequence and val['anyOf'] is not string and val['anyOf'] is not mapping -%}
+                                {%- set punion = val['anyOf'] -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if val is mapping -%}
+                            {%- if val['title'] is string -%}
+                                {{- indent + "// " + val['title'] + "\n" + indent + "//\n" -}}
+                            {%- endif -%}
+                            {%- if punion is none and 'oneOf' not in val and val['description'] is string -%}
+                                {{- indent + "// " + val['description'] + "\n" -}}
+                            {%- endif -%}
+                            {%- if val['examples'] is defined and val['examples'] is sequence and val['examples'] is not string and val['examples'] is not mapping and val['examples'] | length > 0 -%}
+                                {{- indent + "// Examples:\n" -}}
+                                {%- for ex in val['examples'] -%}
+                                    {%- if ex is string -%}
+                                        {{- indent + '// - "' + ex + '"\n' -}}
+                                    {%- endif -%}
+                                {%- endfor -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if punion is not none -%}
+                            {%- set pdesc = val['description'] if val['description'] is string else none -%}
+                            {%- set first = punion[0] if punion | length > 0 else none -%}
+                            {%- set above = pdesc is not none and not (first is mapping and first['description'] is string and first['description'] == pdesc) -%}
+                            {%- if above -%}
+                                {{- indent + "// " + pdesc + "\n" -}}
+                            {%- endif -%}
+                            {%- if dspec is mapping and 'default' in dspec -%}
+                                {{- indent + "// default: " -}}{{- render_default(dspec, "bare", val) -}}{{- "\n" -}}
+                            {%- endif -%}
+                            {{- indent + key + optional + ":\n" -}}
+                            {%- for variant in punion -%}
+                                {{- indent + " | " -}}
+                                {%- set show = not (loop.first and above) and variant is mapping and variant['description'] is string and variant['description'] != pdesc -%}
+                                {{- render_variant(variant, indent, show, "bare", root, seen_here) -}}
+                                {{- "\n" -}}
+                            {%- endfor -%}
+                            {{- indent + ",\n" -}}
+                        {%- else -%}
+                            {{- indent + key + optional + ": " -}}
+                            {%- set type_str = render_typescript_type(val, indent + "    ", root, seen_here) -%}
+                            {{- type_str -}}
+                            {%- if val is mapping and val['nullable'] is boolean and val['nullable'] and "null" not in type_str -%}
+                                {{- " | null" -}}
+                            {%- endif -%}
+                            {{- "," -}}
+                            {%- if val is mapping and punion is none and 'oneOf' not in val and dspec is mapping and 'default' in dspec -%}
+                                {{- " // default: " -}}{{- render_default(dspec, "bare", val) -}}
+                            {%- endif -%}
+                            {{- "\n" -}}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {{- indent + "}" -}}
+            {%- elif schema['type'] == "string" -%}
+                {%- set e = namespace(values=[]) -%}
+                {%- if schema['enum'] is defined and schema['enum'] is sequence and schema['enum'] is not string and schema['enum'] is not mapping -%}
+                    {%- for v in schema['enum'] -%}
+                        {%- if v is string -%}
+                            {%- set e.values = e.values + ['"' + v + '"'] -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {%- if e.values | length > 0 -%}
+                    {{- e.values | join(" | ") -}}
+                {%- else -%}
+                    {{- "string" -}}
+                {%- endif -%}
+            {%- elif schema['type'] == "number" or schema['type'] == "integer" -%}
+                {{- "number" -}}
+            {%- elif schema['type'] == "boolean" -%}
+                {{- "boolean" -}}
+            {%- elif schema['type'] == "null" -%}
+                {{- "null" -}}
+            {%- elif schema['type'] == "array" -%}
+                {%- if 'items' in schema -%}
+                    {{- render_typescript_type(schema['items'], indent, root, seen) -}}{{- "[]" -}}
+                {%- else -%}
+                    {{- "Array<any>" -}}
+                {%- endif -%}
+            {%- else -%}
+                {{- "any" -}}
+            {%- endif -%}
+        {%- else -%}
+            {{- "any" -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro render_tool_namespace(namespace_name, tools) -%}
+    {{- "## " + namespace_name + "\n\n" }}
+    {{- "namespace " + namespace_name + " {\n\n" }}
+    {%- for tool in tools %}
+        {%- set tool = tool.function %}
+        {%- if tool.description is string -%}
+            {%- for line in (tool.description | replace("\r\n", "\n")).split("\n") -%}
+                {%- if not (loop.last and line == "") -%}
+                    {{- "// " + line + "\n" -}}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {%- if tool.parameters is defined and tool.parameters is not none -%}
+            {{- "type " + tool.name + " = (_: " -}}
+            {{- render_typescript_type(tool.parameters, "", tool.parameters, []) -}}
+            {{- ") => any;\n\n" -}}
+        {%- else -%}
+            {{- "type " + tool.name + " = () => any;\n\n" -}}
+        {%- endif -%}
+    {%- endfor %}
+    {{- "} // namespace " + namespace_name }}
+{%- endmacro -%}
+
+{%- macro render_builtin_tools(browser_tool, python_tool) -%}
+    {%- if browser_tool %}
+        {{- "## browser\n\n" }}
+        {{- "// Tool for browsing.\n" }}
+        {{- "// The `cursor` appears in brackets before each browsing display: `[{cursor}]`.\n" }}
+        {{- "// Cite information from the tool using the following format:\n" }}
+        {{- "// `【{cursor}†L{line_start}(-L{line_end})?】`, for example: `【6†L9-L11】` or `【8†L3】`.\n" }}
+        {{- "// Do not quote more than 10 words directly from the tool output.\n" }}
+        {{- "// sources=web (default: web)\n" }}
+        {{- "namespace browser {\n\n" }}
+        {{- "// Searches for information related to `query` and displays `topn` results.\n" }}
+        {{- "type search = (_: {\n" }}
+        {{- "query: string,\n" }}
+        {{- "topn?: number, // default: 10\n" }}
+        {{- "source?: string,\n" }}
+        {{- "}) => any;\n\n" }}
+        {{- "// Opens the link `id` from the page indicated by `cursor` starting at line number `loc`, showing `num_lines` lines.\n" }}
+        {{- "// Valid link ids are displayed with the formatting: `【{id}†.*】`.\n" }}
+        {{- "// If `cursor` is not provided, the most recent page is implied.\n" }}
+        {{- "// If `id` is a string, it is treated as a fully qualified URL associated with `source`.\n" }}
+        {{- "// If `loc` is not provided, the viewport will be positioned at the beginning of the document or centered on the most relevant passage, if available.\n" }}
+        {{- "// Use this function without `id` to scroll to a new location of an opened page.\n" }}
+        {{- "type open = (_: {\n" }}
+        {{- "id?: number | string, // default: -1\n" }}
+        {{- "cursor?: number, // default: -1\n" }}
+        {{- "loc?: number, // default: -1\n" }}
+        {{- "num_lines?: number, // default: -1\n" }}
+        {{- "view_source?: boolean, // default: false\n" }}
+        {{- "source?: string,\n" }}
+        {{- "}) => any;\n\n" }}
+        {{- "// Finds exact matches of `pattern` in the current page, or the page given by `cursor`.\n" }}
+        {{- "type find = (_: {\n" }}
+        {{- "pattern: string,\n" }}
+        {{- "cursor?: number, // default: -1\n" }}
+        {{- "}) => any;\n\n" }}
+        {{- "} // namespace browser\n\n" }}
+    {%- endif -%}
+
+    {%- if python_tool %}
+        {{- "## python\n\n" }}
+        {{- "Use this tool to execute Python code in your chain of thought. The code will not be shown to the user. This tool should be used for internal reasoning, but not for code that is intended to be visible to the user (e.g. when creating plots, tables, or files).\n\n" }}
+        {{- "When you send a message containing Python code to python, it will be executed in a stateful Jupyter notebook environment. python will respond with the output of the execution or time out after 120.0 seconds. The drive at '/mnt/data' can be used to save and persist user files. Internet access for this session is UNKNOWN. Depends on the cluster.\n\n" }}
+    {%- endif -%}
+{%- endmacro -%}
+
+{#- System Message Construction ============================================ #}
+{%- macro build_system_message() -%}
+    {%- if model_identity is not defined %}
+        {%- set model_identity = "You are ChatGPT, a large language model trained by OpenAI." %}
+    {%- endif %}
+    {{- model_identity + "\n" }}
+    {{- "Knowledge cutoff: 2024-06\n" }}
+    {{- "Current date: " + strftime_now("%Y-%m-%d") + "\n\n" }}
+    {%- if reasoning_effort is not defined %}
+        {%- set reasoning_effort = "medium" %}
+    {%- endif %}
+    {{- "Reasoning: " + reasoning_effort + "\n\n" }}
+    {%- if builtin_tools %}
+        {{- "# Tools\n\n" }}
+        {%- set available_builtin_tools = namespace(browser=false, python=false) %}
+        {%- for tool in builtin_tools %}
+            {%- if tool == "browser" %}
+                {%- set available_builtin_tools.browser = true %}
+            {%- elif tool == "python" %}
+                {%- set available_builtin_tools.python = true %}
+            {%- endif %}
+        {%- endfor %}
+        {{- render_builtin_tools(available_builtin_tools.browser, available_builtin_tools.python) }}
+    {%- endif -%}
+    {{- "# Valid channels: analysis, commentary, final. Channel must be included for every message." }}
+    {%- if tools -%}
+        {{- "\nCalls to these tools must go to the commentary channel: 'functions'." }}
+    {%- endif -%}
+{%- endmacro -%}
+
+{#- Main Template Logic ================================================= #}
+{#- Set defaults #}
+
+{#- Render system message #}
+{{- "<|start|>system<|message|>" }}
+{{- build_system_message() }}
+{{- "<|end|>" }}
+
+{#- Extract developer message #}
+{%- if messages[0].role == "developer" or messages[0].role == "system" %}
+    {%- set developer_message = messages[0].content %}
+    {%- set loop_messages = messages[1:] %}
+{%- else %}
+    {%- set developer_message = "" %}
+    {%- set loop_messages = messages %}
+{%- endif %}
+
+{#- Render developer message #}
+{%- if developer_message or tools %}
+    {{- "<|start|>developer<|message|>" }}
+    {%- if developer_message %}
+        {{- "# Instructions\n\n" }}
+        {{- developer_message }}
+        {{- "\n\n" }}
+    {%- endif %}
+    {%- if tools -%}
+        {{- "# Tools\n\n" }}
+        {{- render_tool_namespace("functions", tools) }}
+    {%- endif -%}
+    {{- "<|end|>" }}
+{%- endif %}
+
+{#- Render messages #}
+{%- set last_tool_call = namespace(name=none) %}
+{%- for message in loop_messages -%}
+    {#- At this point only assistant/user/tool messages should remain #}
+    {%- if message.role == 'assistant' -%}
+        {#- Checks to ensure the messages are being passed in the format we expect #}
+        {%- if "content" in message %}
+            {%- if "<|channel|>analysis<|message|>" in message.content or "<|channel|>final<|message|>" in message.content %}
+                {{- raise_exception("You have passed a message containing <|channel|> tags in the content field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.") }}
+            {%- endif %}
+        {%- endif %}
+        {%- if "thinking" in message %}
+            {%- if "<|channel|>analysis<|message|>" in message.thinking or "<|channel|>final<|message|>" in message.thinking %}
+                {{- raise_exception("You have passed a message containing <|channel|> tags in the thinking field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.") }}
+            {%- endif %}
+        {%- endif %}
+        {%- if "tool_calls" in message %}
+            {#- We need very careful handling here - we want to drop the tool call analysis message if the model #}
+            {#- has output a later <|final|> message, but otherwise we want to retain it. This is the only case #}
+            {#- when we render CoT/analysis messages in inference. #}
+            {%- set future_final_message = namespace(found=false) %}
+            {%- for future_message in loop_messages[loop.index:] %}
+                {%- if future_message.role == 'assistant' and "tool_calls" not in future_message %}
+                    {%- set future_final_message.found = true %}
+                {%- endif %}
+            {%- endfor %}
+            {#- We assume max 1 tool call per message, and so we infer the tool call name #}
+            {#- in "tool" messages from the most recent assistant tool call name #}
+            {%- set tool_call = message.tool_calls[0] %}
+            {%- if tool_call.function %}
+                {%- set tool_call = tool_call.function %}
+            {%- endif %}
+            {%- if message.content and message.thinking %}
+                {{- raise_exception("Cannot pass both content and thinking in an assistant message with tool calls! Put the analysis message in one or the other, but not both.") }}
+            {%- elif message.content and not future_final_message.found %}
+                {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.content + "<|end|>" }}
+            {%- elif message.thinking and not future_final_message.found %}
+                {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.thinking + "<|end|>" }}
+            {%- endif %}
+            {{- "<|start|>assistant to=" }}
+            {{- "functions." + tool_call.name + "<|channel|>commentary " }}
+            {{- (tool_call.content_type if tool_call.content_type is defined else "json") + "<|message|>" }}
+            {{- tool_call.arguments|tojson }}
+            {{- "<|call|>" }}
+            {%- set last_tool_call.name = tool_call.name %}
+        {%- elif loop.last and not add_generation_prompt %}
+            {#- Only render the CoT if the final turn is an assistant turn and add_generation_prompt is false #}
+            {#- This is a situation that should only occur in training, never in inference. #}
+            {%- if "thinking" in message %}
+                {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.thinking + "<|end|>" }}
+            {%- endif %}
+            {#- <|return|> indicates the end of generation, but <|end|> does not #}
+            {#- <|return|> should never be an input to the model, but we include it as the final token #}
+            {#- when training, so the model learns to emit it. #}
+            {{- "<|start|>assistant<|channel|>final<|message|>" + message.content + "<|return|>" }}
+        {%- else %}
+            {#- CoT is dropped during all previous turns, so we never render it for inference #}
+            {{- "<|start|>assistant<|channel|>final<|message|>" + message.content + "<|end|>" }}
+            {%- set last_tool_call.name = none %}
+        {%- endif %}
+    {%- elif message.role == 'tool' -%}
+        {%- if last_tool_call.name is none %}
+            {{- raise_exception("Message has tool role, but there was no previous assistant message with a tool call!") }}
+        {%- endif %}
+        {{- "<|start|>functions." + last_tool_call.name }}
+        {{- " to=assistant<|channel|>commentary<|message|>" + message.content|tojson + "<|end|>" }}
+    {%- elif message.role == 'user' -%}
+        {{- "<|start|>user<|message|>" + message.content + "<|end|>" }}
+    {%- endif -%}
+{%- endfor -%}
+
+{#- Generation prompt #}
+{%- if add_generation_prompt -%}
+<|start|>assistant
+{%- endif -%}

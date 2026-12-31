@@ -1,0 +1,56 @@
+corpus 786 compile errors [] sha mismatch 0
+docs=None changes schema: []
+DICT ARGS
+ with history 359
+   null types 102 anyof 104 either 104 both 102 err 8 spellerr 0
+   true types 103 anyof 105 either 105 both 103 err 6 spellerr 0
+   false types 103 anyof 105 either 105 both 103 err 6 spellerr 0
+   int types 103 anyof 105 either 105 both 103 err 6 spellerr 0
+   float types 103 anyof 105 either 105 both 103 err 6 spellerr 0
+   object types 102 anyof 104 either 104 both 102 err 7 spellerr 0
+   array types 102 anyof 104 either 104 both 102 err 6 spellerr 0
+  any pair 105
+STRING ARGS
+ with history 257
+   null types 0 anyof 0 either 0 both 0 err 2 spellerr 0
+   true types 0 anyof 0 either 0 both 0 err 0 spellerr 0
+   false types 0 anyof 0 either 0 both 0 err 0 spellerr 0
+   int types 0 anyof 0 either 0 both 0 err 0 spellerr 0
+   float types 0 anyof 0 either 0 both 0 err 0 spellerr 0
+   object types 0 anyof 0 either 0 both 0 err 1 spellerr 0
+   array types 0 anyof 0 either 0 both 0 err 0 spellerr 0
+  any pair 0
+tool-rendering 389 fallback 2
+   function_description {'vis': 389}
+   param_description {'vis': 389}
+   enum {'vis': 384, 'HID': 5}
+   default {'vis': 367, 'HID': 22}
+   examples {'vis': 350, 'HID': 39}
+   title {'vis': 350, 'HID': 39}
+   format {'vis': 354, 'HID': 35}
+   pattern {'vis': 354, 'HID': 35}
+   const {'vis': 349, 'HID': 40}
+   nested_property_name {'vis': 384, 'HID': 4, 'ERR': 1}
+   nested_description {'vis': 372, 'HID': 16, 'ERR': 1}
+   array_items_description {'vis': 365, 'HID': 24}
+   array_items_enum {'vis': 371, 'HID': 18}
+   anyof_branch_description {'vis': 348, 'HID': 38, 'ERR': 3}
+   defs_ref_description {'vis': 348, 'HID': 38, 'ERR': 3}
+   minimum {'vis': 354, 'HID': 35}
+   max_length {'vis': 350, 'HID': 39}
+   ref_enum_values {'vis': 348, 'HID': 40, 'ERR': 1}
+   required {'vis': 387, 'HID': 2}
+   type {'vis': 389}
+   nullable_union {'vis': 384, 'ERR': 5}
+   additional_properties {'vis': 352, 'HID': 37}
+   pydantic_optional_type {'vis': 348, 'HID': 40, 'ERR': 1}
+   array_items_type {'vis': 384, 'HID': 5}
+   nested_property_type {'vis': 384, 'HID': 4, 'ERR': 1}
+LIVE
+live/google_gemma-4-12B-it {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['default', 'examples', 'title', 'format', 'pattern', 'const', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/google_gemma-4-26B-A4B-it {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['default', 'examples', 'title', 'format', 'pattern', 'const', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/google_gemma-4-31B-it {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['default', 'examples', 'title', 'format', 'pattern', 'const', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/google_gemma-4-E2B-it {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['default', 'examples', 'title', 'format', 'pattern', 'const', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/google_gemma-4-E4B-it {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['default', 'examples', 'title', 'format', 'pattern', 'const', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/openai_gpt-oss-120b {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['examples', 'title', 'format', 'pattern', 'const', 'nested_description', 'array_items_description', 'array_items_enum', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
+live/openai_gpt-oss-20b {'content': 'empty', 'id': 'call_1', 'result': True} {'types': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}, 'types_anyof': {'null': None, 'true': None, 'false': None, 'int': None, 'float': None, 'object': None, 'array': None}} HIDDEN: ['examples', 'title', 'format', 'pattern', 'const', 'nested_description', 'array_items_description', 'array_items_enum', 'anyof_branch_description', 'defs_ref_description', 'minimum', 'max_length', 'ref_enum_values', 'additional_properties', 'pydantic_optional_type']
