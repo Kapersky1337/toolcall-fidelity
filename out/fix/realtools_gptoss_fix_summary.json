@@ -1,166 +1,166 @@
 {
  "tools": 9971,
- "servers": 289,
+ "servers": 361,
  "templates": {
   "gptoss_published": {
    "rendered": 9963,
    "crashed": 8,
    "core_tools": 1060,
-   "any_tools": 4629,
-   "servers_core": 143,
+   "any_tools": 4630,
+   "servers_core": 181,
    "by_cat": {
     "required": {
-     "hidden": 819,
-     "total": 10817,
-     "tools": 552
+     "hidden": 1075,
+     "total": 11391,
+     "tools": 570
     },
     "property": {
-     "hidden": 2907,
-     "total": 40470,
-     "tools": 567
+     "hidden": 4310,
+     "total": 44517,
+     "tools": 570
     },
     "description": {
-     "hidden": 3488,
-     "total": 33428,
-     "tools": 637
+     "hidden": 5606,
+     "total": 36241,
+     "tools": 640
     },
     "type": {
-     "hidden": 4188,
-     "total": 43429,
-     "tools": 738
+     "hidden": 5913,
+     "total": 47877,
+     "tools": 741
     },
     "number_kind": {
-     "hidden": 6442,
-     "total": 6442,
-     "tools": 3552
+     "hidden": 6913,
+     "total": 6913,
+     "tools": 3567
     },
     "default": {
-     "hidden": 320,
-     "total": 3918,
-     "tools": 133
+     "hidden": 357,
+     "total": 3981,
+     "tools": 136
     },
     "enum": {
-     "hidden": 504,
-     "total": 3757,
-     "tools": 358
+     "hidden": 647,
+     "total": 4061,
+     "tools": 365
     },
     "constraint": {
-     "hidden": 6235,
-     "total": 6235,
-     "tools": 1993
+     "hidden": 6919,
+     "total": 6919,
+     "tools": 2003
     },
     "reference": {
-     "hidden": 247,
-     "total": 247,
-     "tools": 88
+     "hidden": 634,
+     "total": 634,
+     "tools": 98
     }
    }
   },
   "gptoss_parity": {
    "rendered": 9971,
    "crashed": 0,
-   "core_tools": 429,
-   "any_tools": 4432,
-   "servers_core": 76,
+   "core_tools": 432,
+   "any_tools": 4433,
+   "servers_core": 89,
    "by_cat": {
     "required": {
-     "hidden": 245,
-     "total": 10825,
+     "hidden": 294,
+     "total": 11399,
      "tools": 127
     },
     "property": {
-     "hidden": 659,
-     "total": 40500,
+     "hidden": 880,
+     "total": 44547,
      "tools": 127
     },
     "description": {
-     "hidden": 371,
-     "total": 33445,
-     "tools": 113
+     "hidden": 710,
+     "total": 36258,
+     "tools": 122
     },
     "type": {
-     "hidden": 1913,
-     "total": 43460,
-     "tools": 353
+     "hidden": 2533,
+     "total": 47908,
+     "tools": 355
     },
     "number_kind": {
-     "hidden": 6461,
-     "total": 6461,
-     "tools": 3560
+     "hidden": 6932,
+     "total": 6932,
+     "tools": 3575
     },
     "default": {
-     "hidden": 8,
-     "total": 3940,
+     "hidden": 12,
+     "total": 4003,
      "tools": 8
     },
     "enum": {
-     "hidden": 154,
-     "total": 3766,
-     "tools": 100
+     "hidden": 194,
+     "total": 4070,
+     "tools": 111
     },
     "constraint": {
-     "hidden": 6254,
-     "total": 6254,
-     "tools": 2000
+     "hidden": 6938,
+     "total": 6938,
+     "tools": 2010
     },
     "reference": {
-     "hidden": 247,
-     "total": 247,
-     "tools": 88
+     "hidden": 634,
+     "total": 634,
+     "tools": 98
     }
    }
   },
   "gptoss_extended": {
    "rendered": 9971,
    "crashed": 0,
-   "core_tools": 182,
-   "any_tools": 4412,
-   "servers_core": 39,
+   "core_tools": 194,
+   "any_tools": 4414,
+   "servers_core": 43,
    "by_cat": {
     "required": {
      "hidden": 70,
-     "total": 10825,
+     "total": 11399,
      "tools": 32
     },
     "property": {
-     "hidden": 207,
-     "total": 40500,
+     "hidden": 224,
+     "total": 44547,
      "tools": 32
     },
     "description": {
-     "hidden": 210,
-     "total": 33445,
+     "hidden": 223,
+     "total": 36258,
      "tools": 65
     },
     "type": {
-     "hidden": 304,
-     "total": 43460,
+     "hidden": 316,
+     "total": 47908,
      "tools": 47
     },
     "number_kind": {
-     "hidden": 6461,
-     "total": 6461,
-     "tools": 3560
+     "hidden": 6932,
+     "total": 6932,
+     "tools": 3575
     },
     "default": {
      "hidden": 6,
-     "total": 3940,
+     "total": 4003,
      "tools": 6
     },
     "enum": {
-     "hidden": 44,
-     "total": 3766,
-     "tools": 31
+     "hidden": 51,
+     "total": 4070,
+     "tools": 33
     },
     "constraint": {
-     "hidden": 6254,
-     "total": 6254,
-     "tools": 2000
+     "hidden": 6938,
+     "total": 6938,
+     "tools": 2010
     },
     "reference": {
-     "hidden": 233,
-     "total": 247,
-     "tools": 82
+     "hidden": 620,
+     "total": 634,
+     "tools": 92
     }
    }
   }

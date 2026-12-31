@@ -8,6 +8,15 @@
  "errors_patched": 0,
  "errors_only_in_patched": 0,
  "errors_fixed_by_patch": 0,
+ "changed_chars_published": 1325937,
+ "changed_chars_patched": 1527504,
+ "largest_growth": {
+  "ratio": 13.0,
+  "tool": "netlify-project-services-updater",
+  "server": "mcp",
+  "published_len": 447,
+  "patched_len": 5811
+ },
  "new_error_examples": [],
  "changed_examples": [
   {
