@@ -1,0 +1,114 @@
+{
+ "tools": 9971,
+ "servers": 289,
+ "templates": {
+  "gemma4_published": {
+   "rendered": 9971,
+   "crashed": 0,
+   "core_tools": 368,
+   "any_tools": 3070,
+   "servers_core": 65,
+   "by_cat": {
+    "required": {
+     "hidden": 197,
+     "total": 10825,
+     "tools": 108
+    },
+    "property": {
+     "hidden": 530,
+     "total": 40500,
+     "tools": 109
+    },
+    "description": {
+     "hidden": 266,
+     "total": 33445,
+     "tools": 74
+    },
+    "type": {
+     "hidden": 1537,
+     "total": 43460,
+     "tools": 309
+    },
+    "number_kind": {
+     "hidden": 91,
+     "total": 6461,
+     "tools": 69
+    },
+    "default": {
+     "hidden": 3936,
+     "total": 3940,
+     "tools": 1828
+    },
+    "enum": {
+     "hidden": 80,
+     "total": 3766,
+     "tools": 59
+    },
+    "constraint": {
+     "hidden": 5905,
+     "total": 6254,
+     "tools": 1993
+    },
+    "reference": {
+     "hidden": 210,
+     "total": 247,
+     "tools": 82
+    }
+   }
+  },
+  "gemma4_patched": {
+   "rendered": 9971,
+   "crashed": 0,
+   "core_tools": 7,
+   "any_tools": 2932,
+   "servers_core": 3,
+   "by_cat": {
+    "required": {
+     "hidden": 17,
+     "total": 10825,
+     "tools": 7
+    },
+    "property": {
+     "hidden": 38,
+     "total": 40500,
+     "tools": 7
+    },
+    "description": {
+     "hidden": 25,
+     "total": 33445,
+     "tools": 5
+    },
+    "type": {
+     "hidden": 42,
+     "total": 43460,
+     "tools": 7
+    },
+    "number_kind": {
+     "hidden": 4,
+     "total": 6461,
+     "tools": 1
+    },
+    "default": {
+     "hidden": 3934,
+     "total": 3940,
+     "tools": 1826
+    },
+    "enum": {
+     "hidden": 5,
+     "total": 3766,
+     "tools": 3
+    },
+    "constraint": {
+     "hidden": 5745,
+     "total": 6254,
+     "tools": 1949
+    },
+    "reference": {
+     "hidden": 2,
+     "total": 247,
+     "tools": 1
+    }
+   }
+  }
+ }
+}

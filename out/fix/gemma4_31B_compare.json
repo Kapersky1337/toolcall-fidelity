@@ -1,0 +1,95 @@
+{
+ "tools": 9971,
+ "identical": 9525,
+ "changed": 446,
+ "changed_longer": 446,
+ "changed_not_longer": 0,
+ "errors_published": 0,
+ "errors_patched": 0,
+ "errors_only_in_patched": 0,
+ "errors_fixed_by_patch": 0,
+ "changed_chars_published": 1338425,
+ "changed_chars_patched": 1539992,
+ "largest_growth": {
+  "ratio": 12.29,
+  "tool": "netlify-project-services-updater",
+  "server": "mcp",
+  "published_len": 475,
+  "patched_len": 5839
+ },
+ "new_error_examples": [],
+ "changed_examples": [
+  {
+   "tool": "rerank-documents",
+   "server": "pinecone-official",
+   "published_len": 2882,
+   "patched_len": 3312
+  },
+  {
+   "tool": "get_story_details",
+   "server": "hackernews",
+   "published_len": 648,
+   "patched_len": 724
+  },
+  {
+   "tool": "git_branch",
+   "server": "git-mcp",
+   "published_len": 1698,
+   "patched_len": 2128
+  },
+  {
+   "tool": "git_checkout",
+   "server": "git-mcp",
+   "published_len": 1079,
+   "patched_len": 1465
+  },
+  {
+   "tool": "todoist_create_task",
+   "server": "todoist-extended",
+   "published_len": 4175,
+   "patched_len": 4205
+  },
+  {
+   "tool": "todoist_get_tasks",
+   "server": "todoist-extended",
+   "published_len": 1203,
+   "patched_len": 1218
+  },
+  {
+   "tool": "todoist_update_task",
+   "server": "todoist-extended",
+   "published_len": 4176,
+   "patched_len": 4206
+  },
+  {
+   "tool": "currents-create-action",
+   "server": "mcp",
+   "published_len": 2778,
+   "patched_len": 2957
+  },
+  {
+   "tool": "currents-update-action",
+   "server": "mcp",
+   "published_len": 2641,
+   "patched_len": 2820
+  },
+  {
+   "tool": "currents-get-tests-signatures",
+   "server": "mcp",
+   "published_len": 889,
+   "patched_len": 1035
+  },
+  {
+   "tool": "currents-create-webhook",
+   "server": "mcp",
+   "published_len": 1244,
+   "patched_len": 1284
+  },
+  {
+   "tool": "currents-update-webhook",
+   "server": "mcp",
+   "published_len": 1109,
+   "patched_len": 1149
+  }
+ ]
+}

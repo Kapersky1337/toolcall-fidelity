@@ -1,0 +1,22 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+0 0s
+500 7s
+1000 15s
+1500 25s
+2000 30s
+2500 37s
+3000 47s
+3500 53s
+4000 56s
+4500 63s
+5000 69s
+5500 72s
+6000 75s
+6500 85s
+7000 111s
+7500 116s
+8000 120s
+8500 127s
+9000 131s
+9500 134s
+done 141s

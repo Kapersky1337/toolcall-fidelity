@@ -1,0 +1,21 @@
+{
+ "differ_or_crash": 4374,
+ "reasons": {
+  "stray comma after a default": 1751,
+  "multi-line tool description: later lines are not comments": 1377,
+  "nested object: descriptions missing": 956,
+  "array of objects or long union written as `any[]`": 432,
+  "no parameters: `() => any` instead of `(_: {})`": 766,
+  "other": 112,
+  "template crashes": 8
+ },
+ "sole_reason": {
+  "stray comma after a default": 1253,
+  "nested object: descriptions missing": 477,
+  "array of objects or long union written as `any[]`": 176,
+  "no parameters: `() => any` instead of `(_: {})`": 698,
+  "multi-line tool description: later lines are not comments": 746,
+  "other": 112,
+  "template crashes": 8
+ }
+}

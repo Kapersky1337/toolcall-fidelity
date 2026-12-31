@@ -1,0 +1,86 @@
+{
+ "tools": 9971,
+ "identical": 9525,
+ "changed": 446,
+ "changed_longer": 446,
+ "changed_not_longer": 0,
+ "errors_published": 0,
+ "errors_patched": 0,
+ "errors_only_in_patched": 0,
+ "errors_fixed_by_patch": 0,
+ "new_error_examples": [],
+ "changed_examples": [
+  {
+   "tool": "rerank-documents",
+   "server": "pinecone-official",
+   "published_len": 2854,
+   "patched_len": 3284
+  },
+  {
+   "tool": "get_story_details",
+   "server": "hackernews",
+   "published_len": 620,
+   "patched_len": 696
+  },
+  {
+   "tool": "git_branch",
+   "server": "git-mcp",
+   "published_len": 1670,
+   "patched_len": 2100
+  },
+  {
+   "tool": "git_checkout",
+   "server": "git-mcp",
+   "published_len": 1051,
+   "patched_len": 1437
+  },
+  {
+   "tool": "todoist_create_task",
+   "server": "todoist-extended",
+   "published_len": 4147,
+   "patched_len": 4177
+  },
+  {
+   "tool": "todoist_get_tasks",
+   "server": "todoist-extended",
+   "published_len": 1175,
+   "patched_len": 1190
+  },
+  {
+   "tool": "todoist_update_task",
+   "server": "todoist-extended",
+   "published_len": 4148,
+   "patched_len": 4178
+  },
+  {
+   "tool": "currents-create-action",
+   "server": "mcp",
+   "published_len": 2750,
+   "patched_len": 2929
+  },
+  {
+   "tool": "currents-update-action",
+   "server": "mcp",
+   "published_len": 2613,
+   "patched_len": 2792
+  },
+  {
+   "tool": "currents-get-tests-signatures",
+   "server": "mcp",
+   "published_len": 861,
+   "patched_len": 1007
+  },
+  {
+   "tool": "currents-create-webhook",
+   "server": "mcp",
+   "published_len": 1216,
+   "patched_len": 1256
+  },
+  {
+   "tool": "currents-update-webhook",
+   "server": "mcp",
+   "published_len": 1081,
+   "patched_len": 1121
+  }
+ ]
+}

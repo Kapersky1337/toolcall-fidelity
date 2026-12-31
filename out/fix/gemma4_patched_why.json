@@ -1,0 +1,264 @@
+{
+ "tools_with_hidden_core_fact": 7,
+ "shapes": [
+  {
+   "shape": "type: items",
+   "facts": 21,
+   "tools": 5,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens",
+     "items",
+     "properties",
+     "token_address"
+    ]
+   }
+  },
+  {
+   "shape": "description: items",
+   "facts": 20,
+   "tools": 5,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens",
+     "items",
+     "properties",
+     "token_address"
+    ]
+   }
+  },
+  {
+   "shape": "type: $defs",
+   "facts": 17,
+   "tools": 2,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "richTextRequest"
+    ]
+   }
+  },
+  {
+   "shape": "property: $defs",
+   "facts": 13,
+   "tools": 2,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "richTextRequest"
+    ]
+   }
+  },
+  {
+   "shape": "property: items",
+   "facts": 11,
+   "tools": 1,
+   "example": {
+    "server": "chaimi-keep-mcp",
+    "tool": "save_receipt",
+    "path": [
+     "properties",
+     "items",
+     "items"
+    ]
+   }
+  },
+  {
+   "shape": "property: items > properties on type None",
+   "facts": 9,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens",
+     "items"
+    ]
+   }
+  },
+  {
+   "shape": "required: $defs",
+   "facts": 8,
+   "tools": 2,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "richTextRequest"
+    ]
+   }
+  },
+  {
+   "shape": "property: properties on type None",
+   "facts": 6,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody"
+    ]
+   }
+  },
+  {
+   "shape": "description: top-level property",
+   "facts": 6,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens"
+    ]
+   }
+  },
+  {
+   "shape": "type: top-level property",
+   "facts": 6,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens"
+    ]
+   }
+  },
+  {
+   "shape": "required: properties on type None",
+   "facts": 4,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody"
+    ]
+   }
+  },
+  {
+   "shape": "required: items > properties on type None",
+   "facts": 4,
+   "tools": 4,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_getmultiplenfts",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens",
+     "items"
+    ]
+   }
+  },
+  {
+   "shape": "enum: $defs > enum",
+   "facts": 3,
+   "tools": 1,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "richTextRequest",
+     "properties",
+     "type"
+    ]
+   }
+  },
+  {
+   "shape": "enum: items > enum",
+   "facts": 2,
+   "tools": 2,
+   "example": {
+    "server": "api-mcp-server",
+    "tool": "evm_gettimeseriestokenanalytics",
+    "path": [
+     "properties",
+     "requestBody",
+     "properties",
+     "tokens",
+     "items",
+     "properties",
+     "chain"
+    ]
+   }
+  },
+  {
+   "shape": "reference: $defs > items",
+   "facts": 2,
+   "tools": 1,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "paragraphBlockRequest",
+     "properties",
+     "paragraph",
+     "properties",
+     "rich_text",
+     "items"
+    ]
+   }
+  },
+  {
+   "shape": "type: $defs > type list null/object",
+   "facts": 1,
+   "tools": 1,
+   "example": {
+    "server": "notion-mcp-server",
+    "tool": "API-patch-block-children",
+    "path": [
+     "$defs",
+     "richTextRequest",
+     "properties",
+     "text",
+     "properties",
+     "link"
+    ]
+   }
+  },
+  {
+   "shape": "required: items",
+   "facts": 1,
+   "tools": 1,
+   "example": {
+    "server": "chaimi-keep-mcp",
+    "tool": "save_receipt",
+    "path": [
+     "properties",
+     "items",
+     "items"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "tools": 9971,
+ "servers": 289,
+ "templates": {
+  "harmony_lib": {
+   "rendered": 9971,
+   "crashed": 0,
+   "core_tools": 429,
+   "any_tools": 4432,
+   "servers_core": 76,
+   "by_cat": {
+    "required": {
+     "hidden": 245,
+     "total": 10825,
+     "tools": 127
+    },
+    "property": {
+     "hidden": 659,
+     "total": 40500,
+     "tools": 127
+    },
+    "description": {
+     "hidden": 371,
+     "total": 33445,
+     "tools": 113
+    },
+    "type": {
+     "hidden": 1913,
+     "total": 43460,
+     "tools": 353
+    },
+    "number_kind": {
+     "hidden": 6461,
+     "total": 6461,
+     "tools": 3560
+    },
+    "default": {
+     "hidden": 8,
+     "total": 3940,
+     "tools": 8
+    },
+    "enum": {
+     "hidden": 154,
+     "total": 3766,
+     "tools": 100
+    },
+    "constraint": {
+     "hidden": 6254,
+     "total": 6254,
+     "tools": 2000
+    },
+    "reference": {
+     "hidden": 247,
+     "total": 247,
+     "tools": 88
+    }
+   }
+  }
+ }
+}
