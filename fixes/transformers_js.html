@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The templates in the Jinja engine of transformers.js</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem .8rem .4rem 0; border-bottom: 1px solid #ccc; vertical-align: top; }
+  td.n { font-variant-numeric: tabular-nums; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1>The templates in the Jinja engine of transformers.js</h1>
+<p>Renders every tool with <code>@huggingface/jinja</code> 0.5.13: the 9,971 real ones, or another set given in the address.
+gpt-oss is compared with the text openai-harmony writes, Gemma 4 with the prompt Python renders from the same file.</p>
+<p>To run it: <code>python3 -m http.server 8899 --bind 127.0.0.1</code> in the repository, then open
+<code>http://localhost:8899/fixes/transformers_js.html</code>. It takes about a minute.
+For another set add <code>?tools=...&amp;library=...&amp;python=...</code>, made with <code>random_tools.py</code>, <code>gptoss/dump_harmony.py</code> and <code>prompt_digests.py</code>.</p>
+<table>
+  <thead><tr><th>Template</th><th>Same</th><th>Different</th><th>Stops with an error</th><th>Errors</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="state">Loading.</p>
+<pre id="json"></pre>
+<script type="module">
+import { Template } from "https://cdn.jsdelivr.net/npm/@huggingface/jinja@0.5.13/+esm";
+
+const text = async (path) => {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`${r.status} ${path}`);
+  return r.text();
+};
+const lines = (s) => s.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const gunzip = async (path) => new Response((await fetch(path)).body.pipeThrough(new DecompressionStream("gzip"))).text();
+const digest = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))).slice(0, 4))
+  .map((b) => b.toString(16).padStart(2, "0")).join("");
+// lets the page repaint without the one-second limit browsers put on timers in a background tab
+const breathe = () => new Promise((res) => { const c = new MessageChannel(); c.port1.onmessage = () => res(); c.port2.postMessage(0); });
+
+const ask = new URLSearchParams(location.search);
+const tools = lines(await text(ask.get("tools") || "../_web/mcp-catalog/tools.jsonl"));
+const library = lines(await gunzip(ask.get("library") || "../out/fix/ns_harmony_lib.jsonl.gz")).map((r) => r.ns);
+const python = JSON.parse(await text(ask.get("python") || "../out/fix/prompt_digests.json")).digests;
+if (library.length !== tools.length || python.gemma_big_patched.length !== 8 * tools.length) throw new Error("the three files are not for the same tools");
+
+const START = "namespace functions {", END = "} // namespace functions";
+const namespace = (s) => { const a = s.indexOf(START), b = s.indexOf(END, a); return a < 0 || b < 0 ? null : s.slice(a, b + END.length); };
+const asLibrary = async (out, i) => namespace(out) === library[i];
+const asPython = (label) => async (out, i) => (await digest(out)) === python[label].slice(8 * i, 8 * i + 8);
+
+const RUNS = [
+  ["gpt-oss, published", "../_web/live/openai_gpt-oss-20b.jinja", asLibrary],
+  ["gpt-oss, replacement", "../fixes/gptoss/chat_template.parity.jinja", asLibrary],
+  ["Gemma 4 31B, 26B-A4B, 12B, published", "../_web/live/google_gemma-4-26B-A4B-it.jinja", asPython("gemma_big_published")],
+  ["Gemma 4 31B, 26B-A4B, 12B, patched", "../fixes/gemma4/chat_template.31B-26B-12B.jinja", asPython("gemma_big_patched")],
+  ["Gemma 4 E4B, E2B, published", "../_web/live/google_gemma-4-E4B-it.jinja", asPython("gemma_small_published")],
+  ["Gemma 4 E4B, E2B, patched", "../fixes/gemma4/chat_template.E4B-E2B.jinja", asPython("gemma_small_patched")],
+];
+const result = { engine: "@huggingface/jinja 0.5.13", tools: tools.length, templates: {} };
+for (const [label, path, same] of RUNS) {
+  const template = new Template(await text(path));
+  const n = { same: 0, different: 0, error: 0, errors: {} };
+  for (let i = 0; i < tools.length; i++) {
+    const r = tools[i];
+    const tool = { type: "function", function: { name: r.name, description: r.description || "", parameters: r.schema } };
+    let out = null;
+    try {
+      out = template.render({ messages: [{ role: "user", content: "Hello." }], tools: [tool], add_generation_prompt: true, bos_token: "<bos>", eos_token: "<eos>" });
+    } catch (e) {
+      n.error++;
+      const why = String(e.message || e).slice(0, 100);
+      n.errors[why] = (n.errors[why] || 0) + 1;
+    }
+    if (out !== null) n[(await same(out, i)) ? "same" : "different"]++;
+    if (i % 200 === 199) { document.getElementById("state").textContent = `${label}: ${i + 1} of ${tools.length}`; await breathe(); }
+  }
+  result.templates[label] = n;
+  const row = document.getElementById("rows").insertRow();
+  for (const v of [label, n.same, n.different, n.error, Object.entries(n.errors).map(([k, c]) => `${c} x ${k}`).join("; ")]) row.insertCell().textContent = v;
+}
+document.getElementById("state").textContent = "Finished.";
+document.getElementById("json").textContent = JSON.stringify(result, null, 1);
+window.finished = result;
+</script>
+</html>

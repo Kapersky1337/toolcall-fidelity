@@ -1,4 +1,5 @@
-{%- macro format_parameters(properties, required, filter_keys=false, root=none, seen=[]) -%}
+{%- macro format_parameters(properties, required, filter_keys=false, defs=none, seen=[]) -%}
+    {#- Always called with all five arguments in order: llama.cpp gives a parameter its default when a keyword argument for it comes after a skipped one. `defs` is a namespace: root is the whole parameters object, left is how many definitions may still be copied in for this tool. -#}
     {%- set standard_keys = ['description', 'type', 'properties', 'required', 'nullable'] -%}
     {%- set ns = namespace(found_first=false) -%}
     {%- for key, value in properties | dictsort -%}
@@ -6,54 +7,68 @@
         {%- if not filter_keys or key not in standard_keys -%}
             {%- if ns.found_first %},{% endif -%}
             {%- set ns.found_first = true -%}
-            {#- Resolve the property before writing it. A $ref into the tool's own $defs (or definitions) is replaced by the definition, since nothing else in the prompt shows it: never the same one twice on a path and at most 3 deep, so a recursive schema cannot run away. anyOf / oneOf / allOf with a single non-null branch is read as that branch. -#}
-            {%- set r = namespace(v=value, desc=value['description'], nullable=false, type='', seen=seen, union_key='', union=none) -%}
-            {%- for hop in [1, 2, 3, 4] -%}
-                {%- if r.v is mapping and r.v['$ref'] is string and root is mapping and r.v['$ref'] not in r.seen and r.seen | length < 3 -%}
-                    {%- set parts = r.v['$ref'].split('/') -%}
-                    {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
-                        {%- set r.seen = r.seen + [r.v['$ref']] -%}
-                        {%- set r.v = root[parts[1]][parts[2]] -%}
-                    {%- endif -%}
-                {%- endif -%}
-                {%- set r.union_key = '' -%}
-                {%- set r.union = none -%}
-                {%- for k in ['anyOf', 'oneOf', 'allOf'] -%}
-                    {%- if r.union is none and r.v is mapping and r.v[k] is defined and r.v[k] is sequence and r.v[k] is not string and r.v[k] is not mapping -%}
-                        {%- set r.union_key = k -%}
-                        {%- set r.union = r.v[k] -%}
-                    {%- endif -%}
-                {%- endfor -%}
-                {%- if r.union is not none -%}
-                    {%- set pick = namespace(count=0, v=none, has_null=false) -%}
-                    {%- for alt in r.union -%}
-                        {%- if alt is mapping and alt['type'] == 'null' -%}
-                            {%- set pick.has_null = true -%}
-                        {%- else -%}
-                            {%- set pick.count = pick.count + 1 -%}
-                            {%- if pick.count == 1 -%}{%- set pick.v = alt -%}{%- endif -%}
+            {#- Resolve the property before writing it, one step at a time from the outside in. A $ref into the tool's own $defs (or definitions) is replaced by the definition, since nothing else in the prompt shows it: never the same one twice on a path, at most 3 deep, and no more than defs.left in one tool, so the prompt cannot run away. anyOf / oneOf / allOf with a single non-null branch is read as that branch. Descriptions met on the way are joined and the outermost enum wins. A property with a type of its own is never replaced: the reference or union is written beside it. -#}
+            {%- set r = namespace(v=value, done=false, desc=value['description'], enum=value['enum'], nullable=false, type='', seen=seen, union_key='', union=none, names=[], tu='') -%}
+            {%- if value is mapping and ('$ref' in value or 'anyOf' in value or 'oneOf' in value or 'allOf' in value) -%}
+                {%- for step in [1, 2, 3, 4, 5, 6, 7, 8] -%}
+                    {%- if r.v is mapping and not r.done -%}
+                        {%- set r.done = true -%}
+                        {%- if r.v['enum'] and not r.enum -%}
+                            {%- set r.enum = r.v['enum'] -%}
                         {%- endif -%}
-                    {%- endfor -%}
-                    {%- if pick.count == 1 and pick.v is mapping -%}
-                        {%- set r.v = pick.v -%}
-                        {%- if pick.has_null -%}{%- set r.nullable = true -%}{%- endif -%}
+                        {%- if r.v['description'] is string and r.v['description'] -%}
+                            {%- if not r.desc -%}
+                                {%- set r.desc = r.v['description'] -%}
+                            {%- elif r.desc is string and r.v['description'] not in r.desc -%}
+                                {%- set r.desc = r.desc + ' ' + r.v['description'] -%}
+                            {%- endif -%}
+                        {%- endif -%}
                         {%- set r.union_key = '' -%}
                         {%- set r.union = none -%}
+                        {%- for k in ['anyOf', 'oneOf', 'allOf'] -%}
+                            {%- if r.union is none and r.v[k] is defined and r.v[k] is sequence and r.v[k] is not string and r.v[k] is not mapping -%}
+                                {%- set r.union_key = k -%}
+                                {%- set r.union = r.v[k] -%}
+                            {%- endif -%}
+                        {%- endfor -%}
+                        {%- if 'type' in r.v -%}
+                            {#- nothing to resolve -#}
+                        {%- elif r.v['$ref'] is string -%}
+                            {%- set parts = r.v['$ref'].split('/') -%}
+                            {%- if defs is not none and defs.left > 0 and r.v['$ref'] not in r.seen and r.seen | length < 3 and parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and defs.root[parts[1]] is mapping and defs.root[parts[1]][parts[2]] is mapping and defs.root[parts[1]][parts[2]] -%}
+                                {%- set defs.left = defs.left - 1 -%}
+                                {%- set r.seen = r.seen + [r.v['$ref']] -%}
+                                {%- set r.v = defs.root[parts[1]][parts[2]] -%}
+                                {%- set r.done = false -%}
+                            {%- endif -%}
+                        {%- elif r.union is not none -%}
+                            {%- set pick = namespace(count=0, v=none, has_null=false) -%}
+                            {%- for alt in r.union -%}
+                                {%- if alt is mapping and alt['type'] == 'null' -%}
+                                    {%- set pick.has_null = true -%}
+                                {%- else -%}
+                                    {%- set pick.count = pick.count + 1 -%}
+                                    {%- if pick.count == 1 -%}{%- set pick.v = alt -%}{%- endif -%}
+                                {%- endif -%}
+                            {%- endfor -%}
+                            {%- if pick.count == 1 and pick.v is mapping -%}
+                                {%- set r.v = pick.v -%}
+                                {%- if pick.has_null -%}{%- set r.nullable = true -%}{%- endif -%}
+                                {%- set r.union_key = '' -%}
+                                {%- set r.union = none -%}
+                                {%- set r.done = false -%}
+                            {%- endif -%}
+                        {%- endif -%}
                     {%- endif -%}
-                {%- endif -%}
-                {%- if r.v is mapping and r.v['description'] is string and r.v['description'] -%}
-                    {%- if not r.desc -%}
-                        {%- set r.desc = r.v['description'] -%}
-                    {%- elif r.desc is string and r.v['description'] not in r.desc -%}
-                        {%- set r.desc = r.desc + ' ' + r.v['description'] -%}
-                    {%- endif -%}
-                {%- endif -%}
-            {%- endfor -%}
-            {%- set r.type = r.v['type'] -%}
-            {%- if r.type is defined and r.type is not string and r.type is sequence and r.type is not mapping -%}
+                {%- endfor -%}
+            {%- endif -%}
+            {#- A missing type is read as '' and a type list is upper-cased entry by entry: the Jinja engine of transformers.js stops with an error on `upper` of an undefined value or a list, and on `map('upper')`. -#}
+            {%- set r.type = r.v['type'] if r.v is mapping and r.v['type'] is defined and r.v['type'] is not none else '' -%}
+            {%- if r.type is not string and r.type is sequence and r.type is not mapping -%}
                 {#- a type list with one non-null entry, such as ["integer", "null"], is that type plus nullable -#}
                 {%- set tl = namespace(count=0, name='', has_null=false) -%}
                 {%- for x in r.type -%}
+                    {%- set r.names = r.names + [x | upper] -%}
                     {%- if x == 'null' -%}
                         {%- set tl.has_null = true -%}
                     {%- else -%}
@@ -66,13 +81,14 @@
                     {%- if tl.has_null -%}{%- set r.nullable = true -%}{%- endif -%}
                 {%- endif -%}
             {%- endif -%}
+            {%- if r.type is string -%}{%- set r.tu = r.type | upper -%}{%- endif -%}
             {{ key }}:{
             {%- if r.desc -%}
                 description:<|"|>{{ r.desc }}<|"|>
                 {%- set add_comma = true -%}
             {%- endif -%}
             {%- if r.v is mapping and r.v['$ref'] is string -%}
-                {#- a reference that was not copied in (a pointer elsewhere into the schema, or past the depth limit) is written as a pointer, as this template already does inside `items` -#}
+                {#- a reference that was not copied in (a pointer elsewhere into the schema, an empty definition, or past one of the limits) is written as a pointer, as this template already does inside `items` -#}
                 {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                 $ref:<|"|>{{ r.v['$ref'] }}<|"|>
             {%- endif -%}
@@ -81,35 +97,45 @@
                 {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                 {{ r.union_key }}:{{ format_argument(r.union) }}
             {%- endif -%}
-            {%- if r.type | upper == 'STRING' -%}
-                {%- if r.v['enum'] -%}
+            {%- if r.tu == 'STRING' -%}
+                {%- if r.enum -%}
                     {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
-                    enum:{{ format_argument(r.v['enum']) }}
+                    enum:{{ format_argument(r.enum) }}
                 {%- endif -%}
-            {%- elif r.type | upper == 'ARRAY' -%}
-                {%- set ri = namespace(v=r.v['items'], seen=r.seen) -%}
-                {%- if ri.v is mapping and ri.v['$ref'] is string and root is mapping and ri.v['$ref'] not in ri.seen and ri.seen | length < 3 -%}
+            {%- elif r.tu == 'ARRAY' -%}
+                {%- set ri = namespace(v=r.v['items'], desc='', seen=r.seen) -%}
+                {#- a reference is copied in here when it stands alone or with a description, since every other key in `items` is written out below -#}
+                {%- if ri.v is mapping and ri.v['$ref'] is string and (ri.v | length == 1 or (ri.v | length == 2 and ri.v['description'] is string)) -%}
                     {%- set parts = ri.v['$ref'].split('/') -%}
-                    {%- if parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and root[parts[1]] is mapping and root[parts[1]][parts[2]] is mapping -%}
+                    {%- if defs is not none and defs.left > 0 and ri.v['$ref'] not in ri.seen and ri.seen | length < 3 and parts | length == 3 and parts[0] == '#' and parts[1] in ['$defs', 'definitions'] and defs.root[parts[1]] is mapping and defs.root[parts[1]][parts[2]] is mapping and defs.root[parts[1]][parts[2]] -%}
+                        {%- set defs.left = defs.left - 1 -%}
                         {%- set ri.seen = ri.seen + [ri.v['$ref']] -%}
-                        {%- set ri.v = root[parts[1]][parts[2]] -%}
+                        {%- set ri.desc = ri.v['description'] | default('') -%}
+                        {%- set ri.v = defs.root[parts[1]][parts[2]] -%}
                     {%- endif -%}
                 {%- endif -%}
                 {%- if ri.v is mapping and ri.v -%}
                     {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                     items:{
-                    {%- set ns_items = namespace(found_first=false) -%}
+                    {%- set ns_items = namespace(found_first=false, types=[]) -%}
+                    {%- if ri.desc -%}
+                        {%- if ri.v['description'] is string and ri.v['description'] not in ri.desc -%}
+                            {%- set ri.desc = ri.desc + ' ' + ri.v['description'] -%}
+                        {%- endif -%}
+                        description:<|"|>{{ ri.desc }}<|"|>
+                        {%- set ns_items.found_first = true -%}
+                    {%- endif -%}
                     {%- for item_key, item_value in ri.v | dictsort -%}
-                        {%- if item_value is not none -%}
+                        {%- if item_value is not none and not (ri.desc and item_key == 'description') -%}
                             {%- if ns_items.found_first %},{% endif -%}
                             {%- set ns_items.found_first = true -%}
                             {%- if item_key == 'properties' -%}
                                 properties:{
                                 {%- if item_value is mapping -%}
-                                    {{- format_parameters(item_value, ri.v['required'] | default([]), root=root, seen=ri.seen) -}}
+                                    {{- format_parameters(item_value, ri.v['required'] | default([]), false, defs, ri.seen) -}}
                                 {%- endif -%}
                                 }
-                            {%- elif item_key == 'required' -%}
+                            {%- elif item_key == 'required' and item_value is sequence -%}
                                 required:[
                                 {%- for req_item in item_value -%}
                                     <|"|>{{- req_item -}}<|"|>
@@ -120,7 +146,8 @@
                                 {%- if item_value is string -%}
                                     type:{{ format_argument(item_value | upper) }}
                                 {%- else -%}
-                                    type:{{ format_argument(item_value | map('upper') | list) }}
+                                    {%- for x in item_value -%}{%- set ns_items.types = ns_items.types + [x | upper] -%}{%- endfor -%}
+                                    type:{{ format_argument(ns_items.types) }}
                                 {%- endif -%}
                             {%- else -%}
                                 {{ item_key }}:{{ format_argument(item_value) }}
@@ -129,28 +156,28 @@
                     {%- endfor -%}
                     }
                 {%- endif -%}
-            {%- elif r.v['enum'] and r.type | upper != 'OBJECT' -%}
+            {%- elif r.enum and r.tu != 'OBJECT' -%}
                 {#- allowed values on a number, integer or untyped parameter -#}
                 {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
-                enum:{{ format_argument(r.v['enum']) }}
+                enum:{{ format_argument(r.enum) }}
             {%- endif -%}
             {%- if value['nullable'] or r.v['nullable'] or r.nullable %}
                 {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                 nullable:true
             {%- endif -%}
-            {%- if r.type | upper == 'OBJECT' -%}
+            {%- if r.tu == 'OBJECT' -%}
                 {%- if r.v['properties'] is defined and r.v['properties'] is mapping -%}
                     {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                     properties:{
-                    {{- format_parameters(r.v['properties'], r.v['required'] | default([]), root=root, seen=r.seen) -}}
+                    {{- format_parameters(r.v['properties'], r.v['required'] | default([]), false, defs, r.seen) -}}
                     }
                 {%- elif r.v is mapping -%}
                     {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                     properties:{
-                    {{- format_parameters(r.v, r.v['required'] | default([]), filter_keys=true, root=root, seen=r.seen) -}}
+                    {{- format_parameters(r.v, r.v['required'] | default([]), true, defs, r.seen) -}}
                     }
                 {%- endif -%}
-                {%- if r.v['required'] -%}
+                {%- if r.v['required'] and r.v['required'] is sequence -%}
                     {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
                     required:[
                     {%- for item in r.v['required'] | default([]) -%}
@@ -161,8 +188,8 @@
                 {%- endif -%}
             {%- endif -%}
             {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}
-            {%- if r.type is defined and r.type is not string and r.type is sequence and r.type is not mapping -%}
-                type:{{ format_argument(r.type | map('upper') | list) }}}
+            {%- if r.type is not string and r.type is sequence and r.type is not mapping -%}
+                type:{{ format_argument(r.names) }}}
             {%- else -%}
                 type:<|"|>{{ r.type | upper }}<|"|>}
             {%- endif -%}

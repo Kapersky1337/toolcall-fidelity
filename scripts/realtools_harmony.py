@@ -2,7 +2,7 @@
 """Same measurement as realtools.py, but through OpenAI's official `openai-harmony`
 library (the renderer OpenAI says its gpt-oss template follows) instead of a Jinja file.
 
-Usage: realtools_harmony.py <tools.jsonl> <out.jsonl> [--limit N]
+Usage: realtools_harmony.py <tools.jsonl> <out.jsonl> [--limit N] [--max-facts N]
 Run with the .venv-harmony python and -I.
 """
 import ast, copy, json, sys, time, pathlib
@@ -11,12 +11,12 @@ from openai_harmony import (load_harmony_encoding, HarmonyEncodingName, Conversa
 
 # one source of truth for the fact generator: lift it from realtools.py without importing transformers
 src = (pathlib.Path(__file__).parent / "realtools.py").read_text()
-ns = {"S": "zqsentinel7", "MAX_FACTS": 80,
+ns = {"S": "zqsentinel7",
       "CONSTRAINTS": ("format", "pattern", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "const")}
 for node in ast.parse(src).body:
     if isinstance(node, ast.FunctionDef) and node.name in ("far", "facts", "get", "used_definitions"):
         exec(compile(ast.Module([node], []), "realtools.py", "exec"), ns)
-far, facts, get, MAX_FACTS = ns["far"], ns["facts"], ns["get"], ns["MAX_FACTS"]
+far, facts, get = ns["far"], ns["facts"], ns["get"]
 
 enc = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 
@@ -38,6 +38,9 @@ def main():
     limit = None
     if "--limit" in args:
         i = args.index("--limit"); limit = int(args[i + 1]); del args[i:i + 2]
+    max_facts = None
+    if "--max-facts" in args:
+        i = args.index("--max-facts"); max_facts = int(args[i + 1]); del args[i:i + 2]
     tools_path, out_path = args
     t0 = time.time()
     with open(out_path, "w") as f:
@@ -47,10 +50,10 @@ def main():
             rec = json.loads(line)
             schema = rec["schema"]
             fs = facts(schema)
-            truncated = len(fs) > MAX_FACTS
+            truncated = max_facts is not None and len(fs) > max_facts
             if truncated:
-                step = len(fs) / MAX_FACTS
-                fs = [fs[int(j * step)] for j in range(MAX_FACTS)]
+                step = len(fs) / max_facts
+                fs = [fs[int(j * step)] for j in range(max_facts)]
             row = {"i": i, "server": rec["server"], "name": rec["name"], "facts": len(fs), "truncated": truncated, "t": {}}
             base, err = render(rec["name"], rec.get("description") or "", schema)
             if err:

@@ -45,10 +45,10 @@ def union(var, name):
             f"{{%- endif -%}}\n")
 
 
-swap("""    OpenAI's own library does. #}""",
-     """    OpenAI's own library does, plus three things the library leaves out: `anyOf` is
-    written the way `oneOf` is, a $ref into the tool's own $defs is replaced by the
-    definition, and the type "null" is written as `null`. #}""")
+swap("""tool definitions as OpenAI's own library does. #}""",
+     """tool definitions as OpenAI's own library does,
+    plus three things the library leaves out: `anyOf` is written the way `oneOf` is, a $ref into
+    the tool's own $defs is replaced by the definition, and the type "null" is written as `null`. #}""")
 
 # variants pass the root and the path of followed references down
 swap("{%- macro render_variant(variant, indent, show_description, enum_style) -%}",

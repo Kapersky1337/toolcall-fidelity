@@ -7,16 +7,19 @@ The rest of the published file is copied byte for byte.
 
 What the patched macro does that the published one does not:
   1. a property given as {"$ref": "#/$defs/Name"} (what Pydantic writes for an Enum or a
-     nested model) is replaced by that definition: never the same one twice on a path,
-     and at most 3 deep
+     nested model) is replaced by that definition: never the same one twice on a path, at
+     most 3 deep, and at most 100 in one tool. Descriptions met on the way are joined
   2. any other $ref (zod writes pointers such as "#/properties/a/items") is written as a
      pointer instead of being dropped; its target is already in the declaration
   3. anyOf / oneOf / allOf with one non-null branch is read as that branch, plus nullable:true
-  4. a type list with one non-null entry, such as ["integer", "null"], is read the same way
+  4. a type list with one non-null entry, such as ["integer", "null"], is read the same way;
+     one with several is written as a list, as the published template does inside `items`
   5. a real union (several branches) is written as anyOf:[...], the way the published
      template already writes one inside `items`
   6. `enum` is written for number, integer and untyped parameters, not only for strings
-  7. array items given as a $ref into $defs are replaced the same way as 1
+  7. array items given as a $ref into $defs are replaced the same way as 1, if nothing but a
+     description stands next to the reference
+A property with a `type` of its own keeps it: a reference or union next to it is written beside it.
 
 Usage: make_fix.py <published.jinja> <patched.jinja>
 """
@@ -42,7 +45,7 @@ out = src[:start] + new_macro + src[end:]
 
 CALL = "properties:{ {{- format_parameters(params['properties'], params['required']) -}} },"
 assert out.count(CALL) == 1
-out = out.replace(CALL, "properties:{ {{- format_parameters(params['properties'], params['required'], root=params) -}} },")
+out = out.replace(CALL, "properties:{ {{- format_parameters(params['properties'], params['required'], false, namespace(root=params, left=100), []) -}} },")
 
 open(sys.argv[2], "w", encoding="utf-8").write(out)
 print("wrote", sys.argv[2], len(out), "bytes (published:", len(src), "bytes)")

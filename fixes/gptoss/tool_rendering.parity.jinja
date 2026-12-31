@@ -1,12 +1,11 @@
 {#- Tool Definition Rendering ============================================== #}
-{#- A line-for-line port of `json_schema_to_typescript` and `template_tools_section` from
-    openai/harmony src/encoding.rs, so this template writes tool definitions exactly as
-    OpenAI's own library does. #}
+{#- A port of `json_schema_to_typescript` and `template_tools_section` from openai/harmony
+    src/encoding.rs, so this template writes tool definitions as OpenAI's own library does. #}
 {%- macro compact_json(value) -%}
     {%- if value is mapping -%}
         {{- "{" -}}
-        {%- for k, v in value.items() -%}
-            {{- k | tojson -}}{{- ":" -}}{{- compact_json(v) -}}
+        {%- for k in value -%}
+            {{- k | tojson -}}{{- ":" -}}{{- compact_json(value[k]) -}}
             {%- if not loop.last -%}{{- "," -}}{%- endif -%}
         {%- endfor -%}
         {{- "}" -}}
@@ -81,7 +80,8 @@
                 {{- "{\n" -}}
                 {%- if schema['properties'] is mapping -%}
                     {%- set required = schema['required'] if (schema['required'] is defined and schema['required'] is sequence and schema['required'] is not string and schema['required'] is not mapping) else [] -%}
-                    {%- for key, val in schema['properties'].items() -%}
+                    {%- for key in schema['properties'] -%}
+                        {%- set val = schema['properties'][key] -%}
                         {%- set optional = "" if key in required else "?" -%}
                         {%- if val is mapping -%}
                             {%- if val['title'] is string -%}
@@ -134,16 +134,16 @@
                 {%- endif -%}
                 {{- indent + "}" -}}
             {%- elif schema['type'] == "string" -%}
-                {%- set e = namespace(values=[]) -%}
+                {%- set e = namespace(quoted=[]) -%}
                 {%- if schema['enum'] is defined and schema['enum'] is sequence and schema['enum'] is not string and schema['enum'] is not mapping -%}
                     {%- for v in schema['enum'] -%}
                         {%- if v is string -%}
-                            {%- set e.values = e.values + ['"' + v + '"'] -%}
+                            {%- set e.quoted = e.quoted + ['"' + v + '"'] -%}
                         {%- endif -%}
                     {%- endfor -%}
                 {%- endif -%}
-                {%- if e.values | length > 0 -%}
-                    {{- e.values | join(" | ") -}}
+                {%- if e.quoted | length > 0 -%}
+                    {{- e.quoted | join(" | ") -}}
                 {%- else -%}
                     {{- "string" -}}
                 {%- endif -%}

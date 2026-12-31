@@ -5,8 +5,9 @@ For every tool in a catalogue and every template: change one fact in the tool's
 JSON Schema (a description, an allowed value, a type, a parameter name, a reference, ...) and
 render again. If the prompt does not change, the model is never shown that fact.
 
-Usage: realtools.py <tools.jsonl> <out.jsonl> <label=template.jinja> [...] [--limit N]
-Run with `python -I`.
+Usage: realtools.py <tools.jsonl> <out.jsonl> <label=template.jinja> [...] [--limit N] [--max-facts N]
+Run with `python -I`. Every fact is tried. --max-facts tries at most N per tool, evenly spaced, which is faster
+and can miss a loss in a very large tool (156 of the 9,971 tools have more than 80 facts).
 """
 import copy
 import json
@@ -18,7 +19,6 @@ from transformers.utils.chat_template_utils import _compile_jinja_template
 
 SPECIAL = {"bos_token": "<s>", "eos_token": "</s>", "pad_token": "<pad>", "unk_token": "<unk>"}
 S = "zqsentinel7"
-MAX_FACTS = 80
 CONSTRAINTS = ("format", "pattern", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "const")
 CORE = ("type", "enum", "description", "property", "required", "reference")
 
@@ -176,6 +176,11 @@ def main():
         i = args.index("--limit")
         limit = int(args[i + 1])
         del args[i:i + 2]
+    max_facts = None
+    if "--max-facts" in args:
+        i = args.index("--max-facts")
+        max_facts = int(args[i + 1])
+        del args[i:i + 2]
     tools_path, out_path, *tspecs = args
     templates = {}
     for spec in tspecs:
@@ -199,10 +204,10 @@ def main():
             tool = {"type": "function", "function": {
                 "name": rec["name"], "description": rec.get("description") or "", "parameters": schema}}
             fs = facts(schema)
-            truncated = len(fs) > MAX_FACTS
+            truncated = max_facts is not None and len(fs) > max_facts
             if truncated:
-                step = len(fs) / MAX_FACTS
-                fs = [fs[int(j * step)] for j in range(MAX_FACTS)]
+                step = len(fs) / max_facts
+                fs = [fs[int(j * step)] for j in range(max_facts)]
             row = {"i": i, "server": rec["server"], "name": rec["name"], "facts": len(fs),
                    "truncated": truncated, "t": {}}
             for label, tpl in templates.items():
