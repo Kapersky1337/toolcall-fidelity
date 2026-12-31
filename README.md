@@ -12,8 +12,10 @@ State as of 31 Dec 2026. Built with Claude Code. Every number below comes from a
 | [openai/harmony issue 173](https://github.com/openai/harmony/issues/173) | The library writes `any` for `anyOf` and `$ref` parameters |
 | [openai/gpt-oss-120b pull request 240](https://huggingface.co/openai/gpt-oss-120b/discussions/240) | Replacement `chat_template.jinja` that matches the library on all 9,971 tools |
 | [google/gemma-4-31B-it pull request 164](https://huggingface.co/google/gemma-4-31B-it/discussions/164) | Patched `format_parameters` for `anyOf`, `$ref` and type lists |
+| [openai/gpt-oss-20b pull request 290](https://huggingface.co/openai/gpt-oss-20b/discussions/290) | The same as 240, corrected |
+| google/gemma-4 pull requests: [26B-A4B 83](https://huggingface.co/google/gemma-4-26B-A4B-it/discussions/83), [12B 66](https://huggingface.co/google/gemma-4-12B-it/discussions/66), [E4B 71](https://huggingface.co/google/gemma-4-E4B-it/discussions/71), [E2B 60](https://huggingface.co/google/gemma-4-E2B-it/discussions/60) | The same as 164, corrected |
 
-The text of each is in `reports/`. These three carry the version of `fixes/` at commit ce7b893, which has the faults listed under "Corrections since the first three reports". The files in `fixes/` now are the corrected ones.
+The text of each is in `reports/`. Issue 173 and pull requests 240 and 164 came first and have the faults listed under "Corrections since the first three reports". The other five carry the files that are in `fixes/` now.
 
 ## Results
 

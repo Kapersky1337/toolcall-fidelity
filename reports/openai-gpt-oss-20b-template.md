@@ -1,4 +1,4 @@
-NOT FILED YET. Where it goes: a pull request on huggingface.co/openai/gpt-oss-20b (the same change as pull request 240 on gpt-oss-120b).
+Filed 31 Dec 2026: https://huggingface.co/openai/gpt-oss-20b/discussions/290
 
 ---
 

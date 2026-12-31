@@ -1,4 +1,4 @@
-NOT FILED YET. Where it goes: a pull request each on google/gemma-4-E4B-it and google/gemma-4-E2B-it.
+Filed 31 Dec 2026: https://huggingface.co/google/gemma-4-E4B-it/discussions/71 and https://huggingface.co/google/gemma-4-E2B-it/discussions/60
 
 ---
 
@@ -78,7 +78,7 @@ That earlier file gives the same declarations for these 9,971 tools in Python Ji
 - keeps the description next to a reference in `items`, and a reference to an empty definition
 - lets an `enum` next to a reference win over the definition's own, accepts a `required` that is not a list, and has the limit of 100
 
-So if you take this change, please use the file here for E4B and E2B, and the one in https://huggingface.co/google/gemma-4-26B-A4B-it/discussions/{n26B} for 31B, 26B-A4B and 12B.
+So if you take this change, please use the file here for E4B and E2B, and the one in https://huggingface.co/google/gemma-4-26B-A4B-it/discussions/83 for 31B, 26B-A4B and 12B.
 
 **What I did not do**
 
@@ -86,7 +86,7 @@ So if you take this change, please use the file here for E4B and E2B, and the on
 - Points 2, 4, 5 and 6 write things in places where the model may not have seen them in training. If you would rather not have one of them, each can be taken out on its own.
 - A `$ref` inside a union with several branches, or past one of the limits in point 1, is written as a pointer, and the definition it names is not in the prompt.
 - Outside `items` and written-out unions, `default` is still not written (18% of the tools have one), and neither are limits such as `minimum` or `pattern`. Those look like choices about the format, so I left them alone.
-- `const` is not written either, and not counted above. Counting it, 384 tools lose a fact today and 25 with this change.
+- The same goes for `const`, and it is not counted above. Counting it, 384 tools lose a fact today and 25 with this change.
 - An object without `properties` still has its other keys, such as `additionalProperties`, printed as if they were parameters. I left that alone.
 - I did not run llama.cpp itself. A Python port of its template engine, in the repository below, gives the same prompts as Python Jinja for all 9,971 tools.
 
